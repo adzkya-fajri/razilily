@@ -1,5 +1,12 @@
 .env
+.env.cf
+.dev.vars
+.wrangler
 server/data/*.db
 server/data/*.db-shm
 server/data/*.db-wal
 architectui-html-theme-free/node_modules
+dist-cf
+.cloudflare
+node_modules
+

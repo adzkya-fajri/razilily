@@ -1,0 +1,154 @@
+{{#> base }}
+{{> AppSidebar/sidebar }}
+<div class="app-main__outer">
+<div class="app-main__inner">
+    <div class="app-page-title">
+        <div class="page-title-wrapper">
+            <div class="page-title-heading">
+                <div class="page-title-icon">
+                    <i class="pe-7s-mail-open-file" style="color: #6b3e22;"></i>
+                </div>
+                <div>
+                    Daftar RSVP &amp; Ucapan Tamu
+                    <div class="page-title-subheading">
+                        Kelola konfirmasi kehadiran dan doa dari tamu undangan Razi &amp; Lily.
+                    </div>
+                </div>
+            </div>
+            <div class="page-title-actions d-none" id="dashboardActions">
+                <a href="/api/admin/rsvps/export" class="btn btn-wedding-outline btn-sm me-2">
+                    <i class="fa fa-download me-1"></i> Export CSV
+                </a>
+                <button type="button" id="refreshDashboardBtn" class="btn btn-wedding-primary btn-sm">
+                    <i class="fa fa-sync-alt me-1"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN GATE -->
+    <div id="loginGate" class="wedding-login-shell">
+        <div class="card wedding-login-card p-4">
+            <div class="card-body">
+                <h2 class="wedding-brand-script text-center mb-1">Razi &amp; Lily</h2>
+                <p class="text-center text-muted mb-4">Masuk sebagai mempelai untuk melihat daftar RSVP &amp; ucapan tamu.</p>
+                <form id="adminLoginForm">
+                    <div class="mb-3">
+                        <label for="loginUsername" class="form-label fw-bold">Username</label>
+                        <input type="text" id="loginUsername" class="form-control" placeholder="razi_lily" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="loginPassword" class="form-label fw-bold">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required />
+                    </div>
+                    <div id="loginError" class="alert alert-danger py-2 d-none" role="alert"></div>
+                    <button type="submit" class="btn btn-wedding-primary w-100 py-2">Masuk ke Dashboard</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD CONTENT -->
+    <div id="dashboardContent" class="d-none">
+        <!-- KPI CARDS -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="card kpi-card p-3">
+                    <div class="text-muted small fw-bold text-uppercase">Total Responden</div>
+                    <div class="kpi-value mt-1" id="kpiTotalResponses">0</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="card kpi-card p-3">
+                    <div class="text-muted small fw-bold text-uppercase">Konfirmasi Hadir</div>
+                    <div class="kpi-value mt-1" id="kpiAttending">0</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="card kpi-card kpi-card--accent p-3">
+                    <div class="text-muted small fw-bold text-uppercase">Total Tamu Hadir</div>
+                    <div class="kpi-value mt-1" id="kpiTotalGuests">0</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="card kpi-card kpi-card--accent p-3">
+                    <div class="text-muted small fw-bold text-uppercase">Tidak Hadir</div>
+                    <div class="kpi-value mt-1" id="kpiNotAttending">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHART + SUMMARY -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header">Tren Konfirmasi RSVP</div>
+                    <div class="card-body">
+                        <canvas id="rsvpTrendChart" height="110"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header">Perbandingan Kehadiran</div>
+                    <div class="card-body d-flex align-items-center justify-content-center">
+                        <canvas id="rsvpRatioChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="card mb-4">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span>Daftar RSVP &amp; Ucapan Tamu</span>
+                <div class="d-flex flex-wrap gap-2">
+                    <input
+                        type="search"
+                        id="searchInput"
+                        class="form-control form-control-sm"
+                        style="width: 220px;"
+                        placeholder="Cari nama atau ucapan..."
+                    />
+                    <select id="attendanceFilter" class="form-select form-select-sm" style="width: 150px;">
+                        <option value="">Semua Kehadiran</option>
+                        <option value="Hadir">Hadir</option>
+                        <option value="Tidak Hadir">Tidak Hadir</option>
+                    </select>
+                    <select id="statusFilter" class="form-select form-select-sm" style="width: 130px;">
+                        <option value="active">Aktif</option>
+                        <option value="archived">Arsip</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="align-middle mb-0 table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nama Tamu</th>
+                            <th>Kehadiran</th>
+                            <th class="text-center">Jumlah</th>
+                            <th>Ucapan &amp; Doa</th>
+                            <th>Waktu</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rsvpTableBody">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Memuat data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <span class="small text-muted" id="paginationInfo">0 data</span>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" id="prevPageBtn" class="btn btn-outline-secondary">Sebelumnya</button>
+                    <button type="button" id="nextPageBtn" class="btn btn-outline-secondary">Berikutnya</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{{/base}}

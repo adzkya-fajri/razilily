@@ -1,0 +1,5 @@
+.env
+server/data/*.db
+server/data/*.db-shm
+server/data/*.db-wal
+architectui-html-theme-free/node_modules

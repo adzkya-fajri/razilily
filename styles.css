@@ -1,0 +1,1198 @@
+:root {
+  /* Color Tokens (from Figma design system) */
+  --surface-display: #e5e5e5;
+  --surface-white: #ffffff;
+  --surface-parchment: #f5ecdc;
+  --surface-input: #d9d9d9;
+  --border-input: #a0a0a0;
+  --stroke-dark: #161616;
+
+  --brand-primary: #6b3e22;
+  --brand-hover: #824e2d;
+  --brand-pressed: #4d2b16;
+  --brand-accent: #cc8e58;
+
+  --text-black: #000000;
+  --text-primary: #060505;
+  --text-secondary: #333333;
+  --text-warm-dark: #544848;
+  --text-muted: #8b8b8b;
+
+  /* Typography */
+  --font-script: "Rochester", cursive;
+  --font-serif: "Rokkitt", serif;
+  --font-display-btn: "Rye", serif;
+  --font-arabic: "Amiri", serif;
+
+  /* Spacing Scale (4px / 8px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius Scale */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Motion & Rotation */
+  --duration-fast: 200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --rotate-normal: 0deg;
+  --rotate-hover: 8deg;
+  --rotate-click: -6deg;
+
+  /* Elevation */
+  --shadow-card: 0 12px 32px rgba(6, 5, 5, 0.12);
+  --shadow-floating: 0 20px 50px rgba(6, 5, 5, 0.24);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #d8d8d8;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  background-color: var(--surface-display);
+  overflow-x: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-inline: var(--space-8);
+}
+
+.section {
+  position: relative;
+  padding-block: 56px;
+}
+
+/* =========================================================
+   1. HERO
+   ========================================================= */
+.hero {
+  position: relative;
+  height: 780px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 120px;
+  text-align: center;
+  overflow: hidden;
+  background-color: var(--surface-display);
+}
+
+.torn-edge {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.torn-edge--bottom {
+  display: none;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.hero-couple {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  width: 320px;
+  height: auto;
+  object-fit: contain;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-subtitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 49px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text-black);
+}
+
+.hero-title {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-script);
+  font-size: 72px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text-black);
+}
+
+.hero-crest {
+  width: 240px;
+  margin-top: var(--space-8);
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+/* =========================================================
+   PARCHMENT PAPER BANDS
+   ========================================================= */
+.parchment-band {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+  padding-block: 88px;
+  background: transparent url("./assets/parchment-band.png") center / 100% 100% no-repeat;
+}
+
+.date-band {
+  margin-top: -120px;
+  padding-top: 148px;
+  padding-bottom: 104px;
+}
+
+.floral-corner {
+  position: absolute;
+  width: 220px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.floral-corner--bl {
+  left: -12px;
+  bottom: -48px;
+}
+
+.floral-corner--br {
+  right: -12px;
+  bottom: -48px;
+  transform: scaleX(-1);
+}
+
+.floral-corner--tl {
+  left: -12px;
+  bottom: -48px;
+}
+
+/* =========================================================
+   2. DATE & LOCATION BAND
+   ========================================================= */
+.date-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.dove {
+  width: 260px;
+  justify-self: center;
+}
+
+.date-center {
+  text-align: center;
+}
+
+.script-heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-script);
+  font-size: 61px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--text-black);
+}
+
+.rokkitt-lg {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 49px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--text-black);
+}
+
+/* =========================================================
+   3. THE GROOM & THE BRIDE
+   ========================================================= */
+.section-script-title {
+  margin: 0 0 var(--space-8);
+  text-align: center;
+  font-family: var(--font-script);
+  font-size: 61px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--text-black);
+}
+
+.couple-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: center;
+  gap: 80px;
+}
+
+.couple-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.arch-frame {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.couple-photo {
+  width: 380px;
+  height: auto;
+  object-fit: contain;
+}
+
+.couple-name {
+  margin: var(--space-6) 0 var(--space-2);
+  font-family: var(--font-script);
+  font-size: 61px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-black);
+}
+
+.couple-parents {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--text-black);
+}
+
+/* =========================================================
+   4. QUOTE / DOA BAND
+   ========================================================= */
+.quote-band {
+  min-height: 620px;
+  padding-block: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quote-inner {
+  max-width: 960px;
+  text-align: center;
+}
+
+.arabic-quote {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-arabic);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--text-black);
+}
+
+.quote-translation {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-black);
+}
+
+/* =========================================================
+   5. OUR GALLERY
+   ========================================================= */
+.gallery-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.gallery-row {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.gallery-row--1-2 {
+  grid-template-columns: 360px 1fr;
+}
+
+.gallery-row--2-1 {
+  grid-template-columns: 1fr 360px;
+}
+
+.gallery-item {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  height: 520px;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.gallery-item:hover {
+  transform: translateY(-4px);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =========================================================
+   6. SCHEDULE & LOCATION BAND
+   ========================================================= */
+.schedule-band {
+  padding-block: 112px;
+}
+
+.lace-border {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.lace-border--top {
+  top: 0;
+}
+
+.lace-border--bottom {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: center;
+  gap: 80px;
+}
+
+.schedule-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.schedule-illus {
+  height: 280px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: var(--space-6);
+}
+
+.schedule-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-serif);
+  font-size: 39px;
+  font-weight: 400;
+  color: var(--text-black);
+}
+
+.schedule-time {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-serif);
+  font-size: 49px;
+  font-weight: 400;
+  color: var(--text-black);
+}
+
+/* =========================================================
+   PILL BUTTONS (btn 1 / btn 3 / btn 4)
+   ========================================================= */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--brand-primary);
+  color: var(--surface-white);
+  font-family: var(--font-display-btn);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.btn-pill:hover {
+  background-color: var(--brand-hover);
+  transform: translateY(-2px);
+}
+
+.btn-pill:active {
+  background-color: var(--brand-pressed);
+  transform: translateY(0);
+}
+
+.btn-pill:focus-visible,
+.envelope-btn:focus-visible,
+.gallery-item:focus-visible,
+.method-tab:focus-visible,
+.modal-back-btn:focus-visible {
+  outline: 3px solid var(--brand-accent);
+  outline-offset: 3px;
+}
+
+.btn-pill--sm {
+  min-width: 235px;
+  height: 60px;
+  padding-inline: var(--space-8);
+  font-size: 22px;
+}
+
+.btn-pill--md {
+  min-width: 240px;
+  height: 56px;
+  padding-inline: var(--space-8);
+  font-size: 20px;
+}
+
+.btn-pill--lg {
+  min-width: 360px;
+  height: 96px;
+  padding-inline: var(--space-12);
+  font-size: 32px;
+}
+
+/* =========================================================
+   7. RSVP CTA
+   ========================================================= */
+.rsvp-cta-section {
+  padding-block: 40px;
+}
+
+.rsvp-cta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.rsvp-dove-img {
+  width: 440px;
+  margin-inline: auto;
+}
+
+.rsvp-cta-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: var(--space-6);
+}
+
+.rsvp-cta-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 49px;
+  line-height: 1.2;
+  color: var(--text-black);
+}
+
+/* =========================================================
+   8. WEDDING GIFT BAND (with Figma Rotation States)
+   ========================================================= */
+.gift-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--space-12);
+}
+
+.gift-dove {
+  width: 240px;
+  margin-bottom: -24px;
+}
+
+.gift-title {
+  margin-bottom: 0;
+}
+
+.gift-body {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.gift-message {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  line-height: 1.35;
+  color: var(--text-black);
+}
+
+.envelope-btn {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  justify-self: center;
+  transform: rotate(var(--rotate-normal));
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.envelope-btn:hover {
+  transform: rotate(var(--rotate-hover)) scale(1.03);
+}
+
+.envelope-btn:active {
+  transform: rotate(var(--rotate-click)) scale(0.98);
+}
+
+.envelope-img {
+  width: 420px;
+  filter: drop-shadow(0 12px 24px rgba(6, 5, 5, 0.16));
+}
+
+.envelope-label {
+  position: absolute;
+  top: 37%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--text-primary);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   9. CLOSING FOOTER
+   ========================================================= */
+.closing-section {
+  margin-top: -24px;
+  padding-block: 0 32px;
+  text-align: center;
+}
+
+.closing-text {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-serif);
+  font-size: 54px;
+  line-height: 1.2;
+  color: var(--text-black);
+}
+
+.closing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.closing-dove {
+  width: 210px;
+}
+
+.closing-names {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: 64px;
+  color: var(--text-black);
+}
+
+/* =========================================================
+   MODALS (GIFT, RSVP, LIGHTBOX)
+   ========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: rgba(6, 5, 5, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-floating);
+}
+
+.modal-card--figma {
+  max-width: 1080px;
+  min-height: 680px;
+  padding: 100px 64px 48px;
+  background-color: var(--surface-display);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.modal-ornament {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: multiply;
+}
+
+.modal-ornament--tl {
+  top: -24px;
+  left: -24px;
+  width: 240px;
+  transform: scaleY(-1);
+}
+
+.modal-ornament--tc {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 520px;
+}
+
+.modal-ornament--tr {
+  top: -24px;
+  right: -24px;
+  width: 240px;
+  transform: scale(-1, -1);
+}
+
+.modal-ornament--bl {
+  bottom: 0;
+  left: 0;
+  width: 260px;
+  transform: scaleX(-1);
+}
+
+.modal-ornament--br {
+  bottom: 0;
+  right: 0;
+  width: 260px;
+}
+
+/* Gift Stage (desktop gift1 / gift2 / gift3) */
+.gift-stage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 200px 1fr 200px;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block: auto;
+}
+
+.wood-method-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.wood-method-btn:hover {
+  transform: translateY(-4px);
+}
+
+.wood-method-btn.is-active .wood-sign {
+  filter: drop-shadow(0 0 12px rgba(107, 62, 34, 0.55));
+}
+
+.wood-dove {
+  width: 170px;
+  margin-bottom: -44px;
+  position: relative;
+  z-index: 1;
+}
+
+.wood-sign {
+  position: relative;
+  width: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wood-sign-bg {
+  width: 100%;
+  height: auto;
+}
+
+.wood-sign-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 12px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-black);
+}
+
+.wood-icon {
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+}
+
+.wood-icon--qris {
+  height: 38px;
+}
+
+.gift-center-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 300px;
+}
+
+.gift-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.gift-panel[hidden] {
+  display: none;
+}
+
+.gift-intro-names {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-script);
+  font-size: 61px;
+  font-weight: 400;
+  color: var(--text-black);
+}
+
+.gift-intro-loc {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-serif);
+  font-size: 28px;
+  line-height: 1.3;
+  color: var(--text-black);
+}
+
+.gift-intro-prompt {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-black);
+}
+
+.bank-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.bri-emblem {
+  height: 52px;
+  width: auto;
+}
+
+.bank-logo {
+  height: 48px;
+  width: auto;
+}
+
+.bank-account {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-black);
+}
+
+.bank-holder {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-serif);
+  font-size: 28px;
+  color: var(--text-black);
+}
+
+.qris-heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-serif);
+  font-size: 36px;
+  color: var(--text-black);
+}
+
+.qris-image {
+  width: 220px;
+  height: 220px;
+  padding: var(--space-3);
+  border: 1.5px solid var(--stroke-dark);
+  background: var(--surface-display);
+  margin-bottom: var(--space-4);
+}
+
+.qris-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  color: var(--text-black);
+}
+
+.modal-footer-action {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+
+.wood-back-btn {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  width: 240px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.wood-back-btn:hover {
+  transform: scale(1.03);
+}
+
+.wood-back-bg {
+  width: 100%;
+  height: auto;
+}
+
+.wood-back-btn span {
+  position: absolute;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-black);
+}
+
+/* RSVP Stage (desktop RSVP 174:1933) */
+.modal-card--rsvp {
+  justify-content: center;
+}
+
+.rsvp-dove-side {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 200px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rsvp-dove-side--left {
+  left: 36px;
+}
+
+.rsvp-dove-side--right {
+  right: 36px;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+.rsvp-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.rsvp-figma-title {
+  margin: 0 0 var(--space-6);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 38px;
+  font-weight: 400;
+  color: var(--text-black);
+}
+
+.form-control--figma {
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--stroke-dark);
+  background: var(--surface-display);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+/* RSVP Form */
+.rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form-label {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.form-control {
+  width: 100%;
+  height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-input);
+  background: var(--surface-white);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+}
+
+.form-control:disabled {
+  background: var(--surface-display);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.form-control--textarea {
+  height: auto;
+  min-height: 96px;
+  resize: vertical;
+  padding-block: var(--space-3);
+}
+
+.form-error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--brand-pressed);
+  color: var(--surface-white);
+  font-size: 16px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-2);
+}
+
+.wishes-preview {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-input);
+}
+
+.wishes-title {
+  margin: 0 0 var(--space-3);
+  font-size: 22px;
+  color: var(--brand-primary);
+}
+
+.wishes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.wish-item {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-white);
+  border: 1px solid var(--surface-input);
+}
+
+.wish-meta {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--brand-primary);
+  margin-bottom: var(--space-1);
+}
+
+.wish-text {
+  margin: 0;
+  font-size: 18px;
+  color: var(--text-secondary);
+}
+
+/* Lightbox */
+.lightbox-inner {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+.lightbox-img {
+  max-width: 90vw;
+  max-height: 86vh;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-floating);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--brand-primary);
+  color: var(--surface-white);
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: var(--space-6);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: var(--surface-white);
+  font-size: 18px;
+  font-weight: 600;
+  box-shadow: var(--shadow-floating);
+}
+
+/* Responsive fallback for smaller viewports */
+@media (max-width: 1024px) {
+  .hero {
+    height: 680px;
+    padding-top: 64px;
+  }
+  .hero-subtitle,
+  .rokkitt-lg,
+  .rsvp-cta-text,
+  .closing-text {
+    font-size: 32px;
+  }
+  .hero-title,
+  .script-heading,
+  .section-script-title,
+  .couple-name,
+  .closing-names {
+    font-size: 48px;
+  }
+  .date-grid,
+  .couple-grid,
+  .schedule-grid,
+  .rsvp-cta-grid,
+  .gift-body,
+  .gallery-row--1-2,
+  .gallery-row--2-1,
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+  .rsvp-cta-copy {
+    align-items: center;
+    text-align: center;
+  }
+  .gallery-item {
+    height: 360px;
+  }
+}

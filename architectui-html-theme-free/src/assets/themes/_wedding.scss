@@ -1,0 +1,147 @@
+// Wedding Theme Overrides (Razi & Lily Design System)
+:root {
+  --wedding-bg: #e5e5e5;
+  --wedding-parchment: #f4ecdc;
+  --wedding-surface: #ffffff;
+  --wedding-primary: #6b3e22;
+  --wedding-hover: #824e2d;
+  --wedding-pressed: #4d2b16;
+  --wedding-accent: #cc8e58;
+  --wedding-text: #060505;
+  --wedding-muted: #544848;
+  --wedding-border: #d9d9d9;
+}
+
+body {
+  font-family: "Rokkitt", Georgia, serif;
+  background-color: var(--wedding-bg);
+  color: var(--wedding-text);
+}
+
+.app-main__outer {
+  background-color: var(--wedding-bg);
+}
+
+.app-header {
+  background: var(--wedding-parchment) !important;
+  border-bottom: 1px solid rgba(107, 62, 34, 0.18);
+  box-shadow: 0 4px 16px rgba(6, 5, 5, 0.06);
+}
+
+.app-sidebar {
+  background: #fdf9f4 !important;
+  border-right: 1px solid rgba(107, 62, 34, 0.14);
+}
+
+.vertical-nav-menu li a {
+  color: var(--wedding-text);
+  font-weight: 600;
+}
+
+.vertical-nav-menu li a.mm-active,
+.vertical-nav-menu li a:hover {
+  background: rgba(107, 62, 34, 0.1) !important;
+  color: var(--wedding-primary) !important;
+}
+
+.wedding-brand-script {
+  font-family: "Rochester", cursive;
+  font-size: 2rem;
+  color: var(--wedding-primary);
+  line-height: 1.1;
+}
+
+.app-page-title {
+  background: rgba(244, 236, 220, 0.85) !important;
+  border-bottom: 1px solid rgba(107, 62, 34, 0.15);
+}
+
+.page-title-heading {
+  font-family: "Rochester", cursive;
+  font-size: 2.1rem;
+  color: var(--wedding-text);
+}
+
+.card {
+  border: 1px solid rgba(107, 62, 34, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(6, 5, 5, 0.06);
+}
+
+.card-header {
+  background: var(--wedding-parchment);
+  border-bottom: 1px solid rgba(107, 62, 34, 0.12);
+  color: var(--wedding-primary);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.btn-wedding-primary {
+  background-color: var(--wedding-primary);
+  border-color: var(--wedding-primary);
+  color: #ffffff;
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+.btn-wedding-primary:hover {
+  background-color: var(--wedding-hover);
+  border-color: var(--wedding-hover);
+  color: #ffffff;
+}
+
+.btn-wedding-outline {
+  border: 1.5px solid var(--wedding-primary);
+  color: var(--wedding-primary);
+  background: transparent;
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+.btn-wedding-outline:hover {
+  background: var(--wedding-primary);
+  color: #ffffff;
+}
+
+.kpi-card {
+  background: var(--wedding-surface);
+  border-left: 4px solid var(--wedding-primary);
+}
+
+.kpi-card--accent {
+  border-left-color: var(--wedding-accent);
+}
+
+.kpi-value {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--wedding-primary);
+  line-height: 1.1;
+}
+
+.badge-hadir {
+  background-color: rgba(107, 62, 34, 0.14);
+  color: var(--wedding-primary);
+  font-weight: 700;
+}
+
+.badge-tidak {
+  background-color: rgba(84, 72, 72, 0.14);
+  color: var(--wedding-muted);
+  font-weight: 700;
+}
+
+.wedding-login-shell {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wedding-login-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--wedding-parchment);
+  border: 2px solid var(--wedding-accent);
+  border-radius: 16px;
+}

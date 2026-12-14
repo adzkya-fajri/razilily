@@ -7,6 +7,30 @@ import { hashPassword, verifyPassword } from "../auth.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_PATH = path.join(__dirname, "schema.sql");
 
+const RSVP_MIGRATION_COLUMNS = [
+  { name: "email", ddl: "TEXT" },
+  { name: "checkin_token", ddl: "TEXT" },
+  { name: "checked_in", ddl: "INTEGER NOT NULL DEFAULT 0 CHECK (checked_in IN (0, 1))" },
+  { name: "checked_in_at", ddl: "TEXT" },
+  { name: "actual_guests", ddl: "INTEGER NOT NULL DEFAULT 0" },
+];
+
+function migrateExistingRsvpsTable(db) {
+  const table = db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'rsvps'")
+    .get();
+  if (!table) return;
+
+  const existingCols = new Set(
+    db.prepare("PRAGMA table_info(rsvps)").all().map((col) => col.name),
+  );
+  for (const col of RSVP_MIGRATION_COLUMNS) {
+    if (!existingCols.has(col.name)) {
+      db.exec(`ALTER TABLE rsvps ADD COLUMN ${col.name} ${col.ddl}`);
+    }
+  }
+}
+
 /**
  * Initialize SQLite database, apply schema, and seed initial admin user if empty.
  */
@@ -16,6 +40,7 @@ export function initDatabase(dbPath) {
   }
 
   const db = new DatabaseSync(dbPath);
+  migrateExistingRsvpsTable(db);
   const schema = fs.readFileSync(SCHEMA_PATH, "utf8");
   db.exec(schema);
 

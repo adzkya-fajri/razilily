@@ -470,28 +470,84 @@
                 <div id="dashboardContent" class="d-none">
                     <!-- KPI CARDS -->
                     <div class="row g-3 mb-4">
-                        <div class="col-md-6 col-xl-3">
+                        <div class="col-6 col-md-4 col-xl">
                             <div class="card kpi-card p-3">
                                 <div class="text-muted small fw-bold text-uppercase">Total Responden</div>
                                 <div class="kpi-value mt-1" id="kpiTotalResponses">0</div>
                             </div>
                         </div>
-                        <div class="col-md-6 col-xl-3">
+                        <div class="col-6 col-md-4 col-xl">
                             <div class="card kpi-card p-3">
                                 <div class="text-muted small fw-bold text-uppercase">Konfirmasi Hadir</div>
                                 <div class="kpi-value mt-1" id="kpiAttending">0</div>
                             </div>
                         </div>
-                        <div class="col-md-6 col-xl-3">
+                        <div class="col-6 col-md-4 col-xl">
                             <div class="card kpi-card kpi-card--accent p-3">
                                 <div class="text-muted small fw-bold text-uppercase">Total Tamu Hadir</div>
                                 <div class="kpi-value mt-1" id="kpiTotalGuests">0</div>
                             </div>
                         </div>
-                        <div class="col-md-6 col-xl-3">
+                        <div class="col-6 col-md-6 col-xl">
+                            <div class="card kpi-card p-3" style="border-left: 4px solid #198754;">
+                                <div class="text-muted small fw-bold text-uppercase">Sudah Hadir di Lokasi</div>
+                                <div class="kpi-value mt-1 text-success" id="kpiCheckedIn">0</div>
+                                <div class="small text-muted" id="kpiCheckedInGuests">0 tamu</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl">
                             <div class="card kpi-card kpi-card--accent p-3">
                                 <div class="text-muted small fw-bold text-uppercase">Tidak Hadir</div>
                                 <div class="kpi-value mt-1" id="kpiNotAttending">0</div>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <!-- QR CHECK-IN SCANNER -->
+                    <div class="card mb-4">
+                        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span><i class="fa fa-qrcode me-2"></i>Pemindai Tiket QR Check-in</span>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <select id="cameraSelect" class="form-select form-select-sm d-none" style="max-width: 220px;"></select>
+                                <button type="button" id="startScannerBtn" class="btn btn-wedding-primary btn-sm">
+                                    <i class="fa fa-camera me-1"></i> Start Kamera
+                                </button>
+                                <button type="button" id="stopScannerBtn" class="btn btn-outline-secondary btn-sm d-none">
+                                    <i class="fa fa-stop me-1"></i> Stop Kamera
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3 align-items-start">
+                                <div class="col-lg-5">
+                                    <div id="qrReader" class="border rounded bg-light p-2 text-center text-muted small" style="min-height: 180px;">
+                                        Klik <strong>Start Kamera</strong> untuk memindai tiket QR tamu, atau masukkan kode tiket di bawah.
+                                    </div>
+                                    <form id="manualCheckinForm" class="input-group input-group-sm mt-3">
+                                        <input
+                                            type="text"
+                                            id="manualTicketInput"
+                                            class="form-control"
+                                            placeholder="Masukkan Kode Tiket (rsvp_...)"
+                                            autocomplete="off"
+                                        />
+                                        <button type="submit" class="btn btn-wedding-primary">Check-in</button>
+                                    </form>
+                                </div>
+                                <div class="col-lg-7">
+                                    <div id="scanResultCard" class="alert d-none mb-0" role="status">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <h5 class="alert-heading mb-1" id="scanResultTitle"></h5>
+                                                <p class="mb-1" id="scanResultMessage"></p>
+                                                <div class="small" id="scanResultMeta"></div>
+                                            </div>
+                                            <button type="button" id="resumeScannerBtn" class="btn btn-sm btn-outline-dark d-none">
+                                                Scan Tamu Berikutnya
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -533,6 +589,11 @@
                                     <option value="Hadir">Hadir</option>
                                     <option value="Tidak Hadir">Tidak Hadir</option>
                                 </select>
+                                <select id="checkedInFilter" class="form-select form-select-sm" style="width: 155px;">
+                                    <option value="">Semua Check-in</option>
+                                    <option value="1">Sudah Hadir</option>
+                                    <option value="0">Belum Hadir</option>
+                                </select>
                                 <select id="statusFilter" class="form-select form-select-sm" style="width: 130px;">
                                     <option value="active">Aktif</option>
                                     <option value="archived">Arsip</option>
@@ -543,9 +604,10 @@
                             <table class="align-middle mb-0 table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>Nama Tamu</th>
+                                        <th>Nama Tamu &amp; Email</th>
                                         <th>Kehadiran</th>
                                         <th class="text-center">Jumlah</th>
+                                        <th>Check-in Lokasi</th>
                                         <th>Ucapan &amp; Doa</th>
                                         <th>Waktu</th>
                                         <th class="text-center">Aksi</th>
@@ -553,7 +615,7 @@
                                 </thead>
                                 <tbody id="rsvpTableBody">
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted py-4">Memuat data...</td>
+                                        <td colspan="7" class="text-center text-muted py-4">Memuat data...</td>
                                     </tr>
                                 </tbody>
                             </table>

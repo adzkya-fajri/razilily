@@ -90,6 +90,7 @@
   // RSVP MODAL
   // =========================================================
   const rsvpForm = document.getElementById("rsvpForm");
+  const rsvpEmail = document.getElementById("rsvpEmail");
   const rsvpAttendance = document.getElementById("rsvpAttendance");
   const rsvpGuests = document.getElementById("rsvpGuests");
   const rsvpError = document.getElementById("rsvpError");
@@ -107,18 +108,30 @@
     const notAttending = rsvpAttendance.value === "Tidak Hadir";
     rsvpGuests.disabled = notAttending;
     rsvpGuests.required = !notAttending;
-    if (notAttending) rsvpGuests.value = "";
+    rsvpEmail.disabled = notAttending;
+    rsvpEmail.required = !notAttending;
+    if (notAttending) {
+      rsvpGuests.value = "";
+      rsvpEmail.value = "";
+    }
   });
 
   rsvpForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("rsvpName").value.trim();
+    const email = rsvpEmail.value.trim();
     const attendance = rsvpAttendance.value;
     const guests = rsvpGuests.value;
     const wish = document.getElementById("rsvpWish").value.trim();
 
-    if (!name || !attendance || (attendance === "Hadir" && !guests) || !wish) {
-      rsvpError.textContent = "Mohon lengkapi nama, konfirmasi kehadiran, jumlah tamu, dan ucapan.";
+    if (!name || !attendance || (attendance === "Hadir" && (!email || !guests)) || !wish) {
+      rsvpError.textContent = "Mohon lengkapi nama, email, konfirmasi kehadiran, jumlah tamu, dan ucapan.";
+      rsvpError.hidden = false;
+      return;
+    }
+
+    if (attendance === "Hadir" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      rsvpError.textContent = "Format alamat email tidak valid.";
       rsvpError.hidden = false;
       return;
     }
@@ -132,7 +145,7 @@
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, attendance, guests, wish }),
+        body: JSON.stringify({ name, email, attendance, guests, wish }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -141,8 +154,16 @@
 
       rsvpForm.reset();
       rsvpGuests.disabled = false;
+      rsvpGuests.required = true;
+      rsvpEmail.disabled = false;
+      rsvpEmail.required = true;
       closeModal(rsvpModal);
-      showToast(data.message || "Terima kasih! Konfirmasi RSVP Anda telah tersimpan.");
+      showToast(
+        data.message ||
+          (attendance === "Hadir"
+            ? "Terima kasih! Tiket QR Check-in telah dikirim ke email Anda."
+            : "Terima kasih! Konfirmasi RSVP Anda telah tersimpan."),
+      );
     } catch (err) {
       rsvpError.textContent = err.message || "Terjadi kesalahan koneksi ke server.";
       rsvpError.hidden = false;

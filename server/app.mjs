@@ -12,6 +12,11 @@ import {
 } from "./auth.mjs";
 import { normalizeGuestInput } from "./db/database.mjs";
 import { createRateLimiter } from "./rateLimit.mjs";
+import {
+  generateCheckinToken,
+  generateQrPngBytes,
+  sendTicketEmail,
+} from "../shared/qr-email.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -105,13 +110,26 @@ function serveStaticFile(res, rootDir, relPath) {
   return true;
 }
 
+function isValidEmail(email) {
+  return Boolean(email) && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function parseOptionalActualGuests(raw) {
+  if (raw === undefined || raw === null || raw === "") return { valid: true, value: null };
+  const parsed = Number.parseInt(String(raw), 10);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 20) {
+    return { valid: false, value: null };
+  }
+  return { valid: true, value: parsed };
+}
+
 function logAudit(db, adminId, action, targetId = null, details = null) {
   db.prepare(
     "INSERT INTO audit_logs (admin_id, action, target_id, details) VALUES (?, ?, ?, ?)",
   ).run(adminId, action, targetId, details);
 }
 
-export function createRequestHandler({ db }) {
+export function createRequestHandler({ db, env = process.env }) {
   const rsvpLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, maxRequests: 25 });
   const loginLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, maxRequests: 20 });
 
@@ -137,6 +155,7 @@ export function createRequestHandler({ db }) {
         const body = await readJsonBody(req);
         const guestName = String(body.name || "").trim();
         const attendance = String(body.attendance || "").trim();
+        const rawEmail = String(body.email || "").trim().toLowerCase();
         const wish = String(body.wish || "").trim();
         const normalizedGuests = normalizeGuestInput(attendance, String(body.guests || "").trim());
 
@@ -146,6 +165,9 @@ export function createRequestHandler({ db }) {
         if (attendance !== "Hadir" && attendance !== "Tidak Hadir") {
           return sendJson(res, 400, { error: "Konfirmasi kehadiran tidak valid." });
         }
+        if (attendance === "Hadir" && !isValidEmail(rawEmail)) {
+          return sendJson(res, 400, { error: "Email valid wajib diisi untuk menerima tiket QR." });
+        }
         if (!normalizedGuests) {
           return sendJson(res, 400, { error: "Jumlah tamu wajib dipilih." });
         }
@@ -153,25 +175,51 @@ export function createRequestHandler({ db }) {
           return sendJson(res, 400, { error: "Ucapan wajib diisi (maksimal 1000 karakter)." });
         }
 
+        const emailToStore = attendance === "Hadir" ? rawEmail : null;
+        const checkinToken = attendance === "Hadir" ? generateCheckinToken() : null;
+
         const result = db
           .prepare(
-            `INSERT INTO rsvps (guest_name, attendance, guests_label, guest_count, wish, ip_hash, user_agent)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO rsvps (guest_name, email, attendance, guests_label, guest_count, wish, checkin_token, ip_hash, user_agent)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .run(
             guestName,
+            emailToStore,
             attendance,
             normalizedGuests.guestsLabel,
             normalizedGuests.guestCount,
             wish,
+            checkinToken,
             hashIp(ip),
             String(req.headers["user-agent"] || "").slice(0, 200),
           );
 
+        if (attendance === "Hadir" && emailToStore && checkinToken) {
+          Promise.resolve()
+            .then(() => {
+              const qrPngBytes = generateQrPngBytes(checkinToken);
+              return sendTicketEmail({
+                env,
+                to: emailToStore,
+                guestName,
+                guestsLabel: normalizedGuests.guestsLabel,
+                token: checkinToken,
+                qrPngBytes,
+              });
+            })
+            .catch((err) => {
+              console.error("[wedding-email] Failed to send QR ticket:", err);
+            });
+        }
+
         return sendJson(res, 201, {
           ok: true,
           id: Number(result.lastInsertRowid),
-          message: "Terima kasih! Konfirmasi RSVP Anda telah tersimpan.",
+          message:
+            attendance === "Hadir"
+              ? "Terima kasih! Konfirmasi RSVP tersimpan & tiket QR Check-in telah dikirim ke email Anda."
+              : "Terima kasih! Konfirmasi RSVP Anda telah tersimpan.",
         });
       }
 
@@ -228,6 +276,8 @@ export function createRequestHandler({ db }) {
                  COUNT(CASE WHEN status = 'active' AND attendance = 'Hadir' THEN 1 END) AS attendingResponses,
                  COUNT(CASE WHEN status = 'active' AND attendance = 'Tidak Hadir' THEN 1 END) AS notAttendingResponses,
                  COALESCE(SUM(CASE WHEN status = 'active' AND attendance = 'Hadir' THEN guest_count ELSE 0 END), 0) AS totalGuestsCount,
+                 COUNT(CASE WHEN status = 'active' AND checked_in = 1 THEN 1 END) AS totalCheckedIn,
+                 COALESCE(SUM(CASE WHEN status = 'active' AND checked_in = 1 THEN actual_guests ELSE 0 END), 0) AS totalCheckedInGuests,
                  COUNT(CASE WHEN status = 'archived' THEN 1 END) AS archivedCount
                FROM rsvps`,
             )
@@ -250,18 +300,83 @@ export function createRequestHandler({ db }) {
           return sendJson(res, 200, { ...summary, dailyCounts });
         }
 
+        if (method === "POST" && pathname === "/api/admin/checkin") {
+          const body = await readJsonBody(req);
+          const token = String(body.token || "").trim();
+          const parsedActual = parseOptionalActualGuests(body.actual_guests);
+
+          if (!token) {
+            return sendJson(res, 400, { error: "Kode tiket QR wajib diisi." });
+          }
+          if (!parsedActual.valid) {
+            return sendJson(res, 400, { error: "Jumlah tamu aktual tidak valid (0-20)." });
+          }
+
+          const nowIso = new Date().toISOString();
+          const result = db
+            .prepare(
+              `UPDATE rsvps
+               SET checked_in = 1, checked_in_at = ?, actual_guests = COALESCE(?, guest_count), updated_at = ?
+               WHERE checkin_token = ? AND status = 'active' AND checked_in = 0`,
+            )
+            .run(nowIso, parsedActual.value, nowIso, token);
+
+          if (result.changes === 1) {
+            const guest = db
+              .prepare(
+                `SELECT id, guest_name, guests_label, guest_count, actual_guests, checked_in_at
+                 FROM rsvps
+                 WHERE checkin_token = ?`,
+              )
+              .get(token);
+            logAudit(db, admin.id, "CHECKIN_RSVP", guest.id, `actual_guests=${guest.actual_guests}`);
+            return sendJson(res, 200, { ok: true, status: "checked_in", guest });
+          }
+
+          const existing = db
+            .prepare(
+              `SELECT id, guest_name, status, checked_in, checked_in_at
+               FROM rsvps
+               WHERE checkin_token = ?`,
+            )
+            .get(token);
+
+          if (!existing || existing.status !== "active") {
+            return sendJson(res, 404, { error: "QR Code tidak valid atau tamu tidak terdaftar." });
+          }
+          if (existing.checked_in === 1) {
+            return sendJson(res, 409, {
+              error: "QR Code sudah pernah digunakan untuk check-in.",
+              guest_name: existing.guest_name,
+              checked_in_at: existing.checked_in_at,
+            });
+          }
+          return sendJson(res, 404, { error: "QR Code tidak valid." });
+        }
+
         if (method === "GET" && pathname === "/api/admin/rsvps/export") {
           const rows = db
             .prepare(
-              `SELECT guest_name, attendance, guests_label, guest_count, wish, status, created_at
+              `SELECT guest_name, email, attendance, guests_label, guest_count, wish, status, checked_in, checked_in_at, created_at
                FROM rsvps
                ORDER BY created_at DESC`,
             )
             .all();
 
-          const header = "guest_name,attendance,guests_label,guest_count,wish,status,created_at";
+          const header = "guest_name,email,attendance,guests_label,guest_count,wish,status,checked_in,checked_in_at,created_at";
           const lines = rows.map((r) =>
-            [r.guest_name, r.attendance, r.guests_label, r.guest_count, r.wish, r.status, r.created_at]
+            [
+              r.guest_name,
+              r.email || "",
+              r.attendance,
+              r.guests_label,
+              r.guest_count,
+              r.wish,
+              r.status,
+              r.checked_in,
+              r.checked_in_at || "",
+              r.created_at,
+            ]
               .map(csvEscape)
               .join(","),
           );
@@ -279,6 +394,7 @@ export function createRequestHandler({ db }) {
           const search = (url.searchParams.get("search") || "").trim();
           const attendance = (url.searchParams.get("attendance") || "").trim();
           const status = (url.searchParams.get("status") || "active").trim();
+          const checkedInParam = (url.searchParams.get("checked_in") || "").trim();
           const page = Math.max(1, Number.parseInt(url.searchParams.get("page") || "1", 10) || 1);
           const limit = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get("limit") || "20", 10) || 20));
           const offset = (page - 1) * limit;
@@ -294,16 +410,20 @@ export function createRequestHandler({ db }) {
             conditions.push("attendance = ?");
             params.push(attendance);
           }
+          if (checkedInParam === "1" || checkedInParam === "0") {
+            conditions.push("checked_in = ?");
+            params.push(Number.parseInt(checkedInParam, 10));
+          }
           if (search) {
-            conditions.push("(guest_name LIKE ? OR wish LIKE ?)");
-            params.push(`%${search}%`, `%${search}%`);
+            conditions.push("(guest_name LIKE ? OR wish LIKE ? OR email LIKE ?)");
+            params.push(`%${search}%`, `%${search}%`, `%${search}%`);
           }
 
           const whereSql = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
           const totalRow = db.prepare(`SELECT COUNT(*) AS total FROM rsvps ${whereSql}`).get(...params);
           const items = db
             .prepare(
-              `SELECT id, guest_name, attendance, guests_label, guest_count, wish, status, created_at, updated_at
+              `SELECT id, guest_name, email, attendance, guests_label, guest_count, wish, status, checked_in, checked_in_at, actual_guests, created_at, updated_at
                FROM rsvps
                ${whereSql}
                ORDER BY created_at DESC, id DESC
@@ -320,33 +440,138 @@ export function createRequestHandler({ db }) {
           });
         }
 
+        const resendMatch = pathname.match(/^\/api\/admin\/rsvps\/(\d+)\/resend-qr$/);
+        if (method === "POST" && resendMatch) {
+          const id = Number.parseInt(resendMatch[1], 10);
+          const existing = db
+            .prepare("SELECT id, guest_name, email, attendance, guests_label, checkin_token, status FROM rsvps WHERE id = ?")
+            .get(id);
+          if (!existing) {
+            return sendJson(res, 404, { error: "Data RSVP tidak ditemukan." });
+          }
+          if (existing.attendance !== "Hadir") {
+            return sendJson(res, 400, { error: "Tiket QR hanya tersedia untuk tamu yang mengonfirmasi Hadir." });
+          }
+
+          const body = await readJsonBody(req);
+          const requestedEmail = String(body.email || "").trim().toLowerCase();
+          let targetEmail = existing.email || "";
+          if (requestedEmail) {
+            if (!isValidEmail(requestedEmail)) {
+              return sendJson(res, 400, { error: "Format alamat email tidak valid." });
+            }
+            targetEmail = requestedEmail;
+            db.prepare("UPDATE rsvps SET email = ?, updated_at = ? WHERE id = ?").run(
+              targetEmail,
+              new Date().toISOString(),
+              id,
+            );
+          }
+
+          if (!targetEmail) {
+            return sendJson(res, 400, { error: "Alamat email tamu belum tersedia." });
+          }
+
+          let token = existing.checkin_token;
+          if (!token) {
+            token = generateCheckinToken();
+            db.prepare("UPDATE rsvps SET checkin_token = ?, updated_at = ? WHERE id = ?").run(
+              token,
+              new Date().toISOString(),
+              id,
+            );
+          }
+
+          const qrPngBytes = generateQrPngBytes(token);
+          const emailRes = await sendTicketEmail({
+            env,
+            to: targetEmail,
+            guestName: existing.guest_name,
+            guestsLabel: existing.guests_label,
+            token,
+            qrPngBytes,
+          });
+          logAudit(db, admin.id, "RESEND_QR", id, targetEmail);
+          return sendJson(res, 200, {
+            ok: true,
+            email: targetEmail,
+            simulated: Boolean(emailRes?.simulated),
+            message: `Tiket QR berhasil dikirim ulang ke ${targetEmail}.`,
+          });
+        }
+
         const rsvpIdMatch = pathname.match(/^\/api\/admin\/rsvps\/(\d+)$/);
         if (rsvpIdMatch) {
           const id = Number.parseInt(rsvpIdMatch[1], 10);
-          const existing = db.prepare("SELECT id, status FROM rsvps WHERE id = ?").get(id);
+          const existing = db
+            .prepare("SELECT id, status, guest_count, checked_in FROM rsvps WHERE id = ?")
+            .get(id);
           if (!existing) {
             return sendJson(res, 404, { error: "Data RSVP tidak ditemukan." });
           }
 
           if (method === "PATCH") {
             const body = await readJsonBody(req);
-            const nextStatus = body.status;
-            if (nextStatus !== "active" && nextStatus !== "archived") {
-              return sendJson(res, 400, { error: "Status tidak valid." });
-            }
             const nowIso = new Date().toISOString();
-            db.prepare("UPDATE rsvps SET status = ?, updated_at = ? WHERE id = ?").run(
-              nextStatus,
-              nowIso,
-              id,
-            );
-            logAudit(
-              db,
-              admin.id,
-              nextStatus === "archived" ? "ARCHIVE_RSVP" : "RESTORE_RSVP",
-              id,
-            );
-            return sendJson(res, 200, { ok: true, id, status: nextStatus });
+
+            if (body.status !== undefined) {
+              const nextStatus = body.status;
+              if (nextStatus !== "active" && nextStatus !== "archived") {
+                return sendJson(res, 400, { error: "Status tidak valid." });
+              }
+              db.prepare("UPDATE rsvps SET status = ?, updated_at = ? WHERE id = ?").run(
+                nextStatus,
+                nowIso,
+                id,
+              );
+              logAudit(
+                db,
+                admin.id,
+                nextStatus === "archived" ? "ARCHIVE_RSVP" : "RESTORE_RSVP",
+                id,
+              );
+              return sendJson(res, 200, { ok: true, id, status: nextStatus });
+            }
+
+            if (body.checked_in !== undefined) {
+              const nextCheckedIn = Number(body.checked_in);
+              if (nextCheckedIn !== 0 && nextCheckedIn !== 1) {
+                return sendJson(res, 400, { error: "Nilai checked_in tidak valid." });
+              }
+              const parsedActual = parseOptionalActualGuests(body.actual_guests);
+              if (!parsedActual.valid) {
+                return sendJson(res, 400, { error: "Jumlah tamu aktual tidak valid (0-20)." });
+              }
+
+              if (nextCheckedIn === 1) {
+                const actualGuests = parsedActual.value ?? existing.guest_count;
+                db.prepare(
+                  "UPDATE rsvps SET checked_in = 1, checked_in_at = ?, actual_guests = ?, updated_at = ? WHERE id = ?",
+                ).run(nowIso, actualGuests, nowIso, id);
+                logAudit(db, admin.id, "MANUAL_CHECKIN", id, `actual_guests=${actualGuests}`);
+                return sendJson(res, 200, {
+                  ok: true,
+                  id,
+                  checked_in: 1,
+                  checked_in_at: nowIso,
+                  actual_guests: actualGuests,
+                });
+              }
+
+              db.prepare(
+                "UPDATE rsvps SET checked_in = 0, checked_in_at = NULL, actual_guests = 0, updated_at = ? WHERE id = ?",
+              ).run(nowIso, id);
+              logAudit(db, admin.id, "MANUAL_CHECKIN", id, "undo");
+              return sendJson(res, 200, {
+                ok: true,
+                id,
+                checked_in: 0,
+                checked_in_at: null,
+                actual_guests: 0,
+              });
+            }
+
+            return sendJson(res, 400, { error: "Field pembaruan tidak valid." });
           }
 
           if (method === "DELETE") {

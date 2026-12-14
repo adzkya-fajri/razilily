@@ -1,11 +1,16 @@
 CREATE TABLE IF NOT EXISTS rsvps (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   guest_name TEXT NOT NULL CHECK (length(trim(guest_name)) BETWEEN 1 AND 120),
+  email TEXT,
   attendance TEXT NOT NULL CHECK (attendance IN ('Hadir', 'Tidak Hadir')),
   guests_label TEXT NOT NULL CHECK (guests_label IN ('0', '1', '2', '3', '4+')),
   guest_count INTEGER NOT NULL CHECK (guest_count >= 0 AND guest_count <= 20),
   wish TEXT NOT NULL CHECK (length(trim(wish)) BETWEEN 1 AND 1000),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'archived')),
+  checkin_token TEXT,
+  checked_in INTEGER NOT NULL DEFAULT 0 CHECK (checked_in IN (0, 1)),
+  checked_in_at TEXT,
+  actual_guests INTEGER NOT NULL DEFAULT 0,
   ip_hash TEXT,
   user_agent TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
@@ -17,6 +22,12 @@ CREATE INDEX IF NOT EXISTS idx_rsvps_status_created
 
 CREATE INDEX IF NOT EXISTS idx_rsvps_attendance
   ON rsvps (attendance, status);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_rsvps_checkin_token
+  ON rsvps (checkin_token);
+
+CREATE INDEX IF NOT EXISTS idx_rsvps_checked_in
+  ON rsvps (checked_in);
 
 CREATE TABLE IF NOT EXISTS admin_users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

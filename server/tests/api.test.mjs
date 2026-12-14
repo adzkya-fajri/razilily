@@ -4,17 +4,21 @@ import http from "node:http";
 import { initDatabase } from "../db/database.mjs";
 import { createRequestHandler } from "../app.mjs";
 
-describe("Wedding RSVP API & Admin Auth", () => {
+describe("Wedding RSVP API, QR Check-in & Admin Auth", () => {
   let db;
   let server;
   let baseUrl;
   let adminCookie = "";
+  let attendingId = 0;
 
   before(async () => {
     process.env.ADMIN_USERNAME = "razi_test";
     process.env.ADMIN_PASSWORD = "secret_password_123";
     db = initDatabase(":memory:");
-    const handler = createRequestHandler({ db });
+    const handler = createRequestHandler({
+      db,
+      env: { ...process.env, EMAIL_API_KEY: "" },
+    });
     server = http.createServer(handler);
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     const addr = server.address();
@@ -34,21 +38,41 @@ describe("Wedding RSVP API & Admin Auth", () => {
     assert.equal(data.db, "connected");
   });
 
-  it("POST /api/rsvp validates missing fields with 400", async () => {
-    const res = await fetch(`${baseUrl}/api/rsvp`, {
+  it("POST /api/rsvp validates missing fields and email for Hadir with 400", async () => {
+    const missingName = await fetch(`${baseUrl}/api/rsvp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "", attendance: "Hadir", guests: "2", wish: "Selamat" }),
+      body: JSON.stringify({
+        name: "",
+        email: "ami@example.com",
+        attendance: "Hadir",
+        guests: "2",
+        wish: "Selamat",
+      }),
     });
-    assert.equal(res.status, 400);
+    assert.equal(missingName.status, 400);
+
+    const missingEmail = await fetch(`${baseUrl}/api/rsvp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Ami",
+        email: "",
+        attendance: "Hadir",
+        guests: "2",
+        wish: "Selamat",
+      }),
+    });
+    assert.equal(missingEmail.status, 400);
   });
 
-  it("POST /api/rsvp inserts attending and non-attending guests", async () => {
+  it("POST /api/rsvp generates checkin_token for Hadir and null for Tidak Hadir", async () => {
     const res1 = await fetch(`${baseUrl}/api/rsvp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: "Ami Gustal",
+        email: "Ami.Gustal@Example.com",
         attendance: "Hadir",
         guests: "3",
         wish: "Selamat menempuh hidup baru!",
@@ -58,6 +82,11 @@ describe("Wedding RSVP API & Admin Auth", () => {
     const d1 = await res1.json();
     assert.equal(d1.ok, true);
     assert.ok(d1.id > 0);
+    attendingId = d1.id;
+
+    const row1 = db.prepare("SELECT email, checkin_token FROM rsvps WHERE id = ?").get(d1.id);
+    assert.equal(row1.email, "ami.gustal@example.com");
+    assert.match(row1.checkin_token, /^rsvp_[0-9a-f]{20}$/);
 
     const res2 = await fetch(`${baseUrl}/api/rsvp`, {
       method: "POST",
@@ -70,13 +99,23 @@ describe("Wedding RSVP API & Admin Auth", () => {
       }),
     });
     assert.equal(res2.status, 201);
+    const d2 = await res2.json();
+    const row2 = db.prepare("SELECT email, checkin_token FROM rsvps WHERE id = ?").get(d2.id);
+    assert.equal(row2.email, null);
+    assert.equal(row2.checkin_token, null);
   });
 
-  it("Admin endpoints reject unauthenticated requests with 401", async () => {
+  it("Admin endpoints including POST /api/admin/checkin reject unauthenticated requests with 401", async () => {
     const r1 = await fetch(`${baseUrl}/api/admin/rsvps`);
     assert.equal(r1.status, 401);
     const r2 = await fetch(`${baseUrl}/api/admin/stats`);
     assert.equal(r2.status, 401);
+    const r3 = await fetch(`${baseUrl}/api/admin/checkin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: "rsvp_00000000000000000000" }),
+    });
+    assert.equal(r3.status, 401);
   });
 
   it("POST /api/admin/login rejects wrong password and accepts valid credentials", async () => {
@@ -98,25 +137,86 @@ describe("Wedding RSVP API & Admin Auth", () => {
     adminCookie = setCookie.split(";")[0];
   });
 
-  it("Authenticated admin can view stats, filter RSVPs, archive, export CSV, and delete", async () => {
+  it("QR check-in supports 200 success, 409 duplicate scan, 404 invalid token, and manual check-in", async () => {
+    const { checkin_token: token } = db
+      .prepare("SELECT checkin_token FROM rsvps WHERE id = ?")
+      .get(attendingId);
+
+    const invalidRes = await fetch(`${baseUrl}/api/admin/checkin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: adminCookie },
+      body: JSON.stringify({ token: "rsvp_invalid000000000000" }),
+    });
+    assert.equal(invalidRes.status, 404);
+
+    const okRes = await fetch(`${baseUrl}/api/admin/checkin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: adminCookie },
+      body: JSON.stringify({ token }),
+    });
+    assert.equal(okRes.status, 200);
+    const okData = await okRes.json();
+    assert.equal(okData.status, "checked_in");
+    assert.equal(okData.guest.guest_name, "Ami Gustal");
+    assert.equal(okData.guest.actual_guests, 3);
+
+    const dupRes = await fetch(`${baseUrl}/api/admin/checkin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: adminCookie },
+      body: JSON.stringify({ token }),
+    });
+    assert.equal(dupRes.status, 409);
+    const dupData = await dupRes.json();
+    assert.equal(dupData.guest_name, "Ami Gustal");
+
     const statsRes = await fetch(`${baseUrl}/api/admin/stats`, {
       headers: { Cookie: adminCookie },
     });
     assert.equal(statsRes.status, 200);
     const stats = await statsRes.json();
-    assert.equal(stats.totalResponses, 2);
-    assert.equal(stats.attendingResponses, 1);
-    assert.equal(stats.notAttendingResponses, 1);
-    assert.equal(stats.totalGuestsCount, 3);
+    assert.equal(stats.totalCheckedIn, 1);
+    assert.equal(stats.totalCheckedInGuests, 3);
 
-    const listRes = await fetch(`${baseUrl}/api/admin/rsvps?search=Ami&attendance=Hadir`, {
+    // Undo and re-apply manual check-in via PATCH
+    const undoRes = await fetch(`${baseUrl}/api/admin/rsvps/${attendingId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Cookie: adminCookie },
+      body: JSON.stringify({ checked_in: 0 }),
+    });
+    assert.equal(undoRes.status, 200);
+    const undoData = await undoRes.json();
+    assert.equal(undoData.checked_in, 0);
+
+    const manualRes = await fetch(`${baseUrl}/api/admin/rsvps/${attendingId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Cookie: adminCookie },
+      body: JSON.stringify({ checked_in: 1, actual_guests: 2 }),
+    });
+    assert.equal(manualRes.status, 200);
+    const manualData = await manualRes.json();
+    assert.equal(manualData.checked_in, 1);
+    assert.equal(manualData.actual_guests, 2);
+
+    const resendRes = await fetch(`${baseUrl}/api/admin/rsvps/${attendingId}/resend-qr`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: adminCookie },
+      body: JSON.stringify({ email: "fixed.ami@example.com" }),
+    });
+    assert.equal(resendRes.status, 200);
+    const resendData = await resendRes.json();
+    assert.equal(resendData.email, "fixed.ami@example.com");
+  });
+
+  it("Authenticated admin can filter RSVPs, archive, export CSV with QR columns, and delete", async () => {
+    const listRes = await fetch(`${baseUrl}/api/admin/rsvps?search=Ami&attendance=Hadir&checked_in=1`, {
       headers: { Cookie: adminCookie },
     });
     assert.equal(listRes.status, 200);
     const list = await listRes.json();
     assert.equal(list.items.length, 1);
     assert.equal(list.items[0].guest_name, "Ami Gustal");
-    assert.equal(list.items[0].guest_count, 3);
+    assert.equal(list.items[0].email, "fixed.ami@example.com");
+    assert.equal(list.items[0].checked_in, 1);
 
     const targetId = list.items[0].id;
     const patchRes = await fetch(`${baseUrl}/api/admin/rsvps/${targetId}`, {
@@ -131,7 +231,11 @@ describe("Wedding RSVP API & Admin Auth", () => {
     });
     assert.equal(csvRes.status, 200);
     const csv = await csvRes.text();
-    assert.match(csv, /guest_name,attendance,guests_label,guest_count,wish,status,created_at/);
+    assert.match(
+      csv,
+      /guest_name,email,attendance,guests_label,guest_count,wish,status,checked_in,checked_in_at,created_at/,
+    );
+    assert.match(csv, /fixed\.ami@example\.com/);
     assert.match(csv, /Budi Santoso/);
 
     const delRes = await fetch(`${baseUrl}/api/admin/rsvps/${targetId}`, {

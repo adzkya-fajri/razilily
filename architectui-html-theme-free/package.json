@@ -28,6 +28,7 @@
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.9",
     "chart.js": "^4.6.1",
+    "html5-qrcode": "^2.3.9",
     "jquery": "^4.0.0",
     "metismenu": "^3.1.0",
     "pe7-icon": "^1.0.4",

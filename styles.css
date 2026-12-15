@@ -1377,8 +1377,8 @@ button {
     mask-image: linear-gradient(to bottom, transparent 0%, black 24%);
   }
   .hero-couple {
-    width: clamp(180px, 50vw, 260px);
-    bottom: 11dvh;
+    width: clamp(140px, 38vw, 200px);
+    bottom: 10dvh;
   }
   .date-band {
     min-height: 33dvh;

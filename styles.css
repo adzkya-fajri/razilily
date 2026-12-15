@@ -220,7 +220,7 @@ button {
 
 .floral-corner--tl {
   left: -12px;
-  bottom: clamp(-48px, calc(-15px - 2.29vw), -24px);
+  bottom: clamp(-68px, calc(-28px - 2.8vw), -42px);
 }
 
 /* =========================================================

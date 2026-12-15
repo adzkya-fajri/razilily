@@ -1378,7 +1378,7 @@ button {
   }
   .hero-couple {
     width: clamp(140px, 38vw, 200px);
-    bottom: 10dvh;
+    bottom: 7.5dvh;
   }
   .date-band {
     min-height: 33dvh;

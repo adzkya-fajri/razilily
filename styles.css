@@ -598,6 +598,7 @@ button {
   border: 0;
   background: transparent;
   padding: 0;
+  width: clamp(162px, calc(102.7px + 15.09vw), 320px);
   justify-self: center;
   transform: rotate(var(--rotate-normal));
   transition: transform var(--duration-fast) var(--ease-out);

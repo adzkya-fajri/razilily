@@ -20,21 +20,20 @@ Dokumen ini membedah cara kerja setiap modul pada proyek **thewedding01** dari s
 
 ---
 
-## 2. Frontend Undangan (`index.html`, `styles.css`, `app.js`)
+## 2. Frontend Undangan (`index.html`, `gift.html`, `rsvp.html`, `styles.css`, `app.js`)
 
 ### `app.js`
-Seluruh logika interaktif undangan dibungkus dalam IIFE (`(() => { ... })()`) dengan tiga komponen utama:
-1. **Modal Manager & Toast**:
-   - `openModal(modal)` dan `closeModal(modal)` mengontrol atribut `hidden` pada `#giftModal`, `#rsvpModal`, dan `#lightboxModal`, serta mengunci scroll `document.body.style.overflow = "hidden"` saat modal terbuka.
-   - Mendukung penutupan lewat klik backdrop maupun tombol `Escape`.
-   - `showToast(message)` menampilkan notifikasi singkat selama `2800 ms`.
-2. **Wedding Gift Modal (`setGiftView`)**:
+Seluruh logika interaktif undangan dibungkus dalam IIFE (`(() => { ... })()`) dengan guard per elemen agar aman berjalan di `index.html`, `gift.html`, dan `rsvp.html`:
+1. **Modal Lightbox & Toast**:
+   - `openModal(modal)` dan `closeModal(modal)` mengontrol `#lightboxModal` pada galeri foto di `index.html`.
+   - `showToast(message)` menampilkan notifikasi singkat selama `3200 ms`.
+2. **Wedding Gift Page (`gift.html` — `setGiftView`)**:
    - Mengatur perpindahan tab antara panel `intro` (`#giftPanelIntro`), `bank` (`#giftPanelBank`), dan `qris` (`#giftPanelQris`) melalui atribut `data-gift-tab`.
-   - `#copyAccountBtn` menyalin nomor rekening `#accountNumber` ke clipboard dengan `navigator.clipboard.writeText` (menghapus spasi) dan fallback toast jika akses clipboard dibatasi.
-3. **RSVP Form (`#rsvpForm`)**:
+   - `#copyAccountBtn` menyalin nomor rekening `#accountNumber` ke clipboard dengan `navigator.clipboard.writeText` dan memberi umpan balik `"Tersalin ✓"`.
+3. **RSVP Page (`rsvp.html` — `#rsvpForm` & `#rsvpSuccessCard`)**:
    - Saat `#rsvpAttendance` bernilai `"Tidak Hadir"`, input `#rsvpEmail` dan `#rsvpGuests` otomatis di-disable (`disabled = true`, `required = false`, `value = ""`).
    - Saat submit, mengirim `POST /api/rsvp` dengan body JSON `{ name, email, attendance, guests, wish }`.
-   - Jika server membalas sukses (`res.ok`), form di-reset, modal ditutup, dan toast konfirmasi pengiriman tiket QR ke email tampil (QR tidak dirender di halaman web).
+   - Jika server membalas sukses (`res.ok`), form disembunyikan dan `#rsvpSuccessCard` ditampilkan beserta pesan konfirmasi pengiriman tiket QR ke email (QR tidak dirender di halaman web).
 4. **Gallery Lightbox**:
    - Tombol dengan `[data-lightbox]` membuka `#lightboxModal` dengan gambar yang diklik.
 

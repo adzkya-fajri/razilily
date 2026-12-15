@@ -30,12 +30,17 @@ describe("Wedding RSVP API, QR Check-in & Admin Auth", () => {
     db.close();
   });
 
-  it("GET /api/health returns ok", async () => {
+  it("GET /api/health returns ok and dedicated Gift/RSVP pages return 200", async () => {
     const res = await fetch(`${baseUrl}/api/health`);
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.equal(data.ok, true);
     assert.equal(data.db, "connected");
+
+    for (const p of ["/", "/gift", "/gift.html", "/rsvp", "/rsvp.html"]) {
+      const pageRes = await fetch(`${baseUrl}${p}`);
+      assert.equal(pageRes.status, 200, `Expected 200 for ${p}`);
+    }
   });
 
   it("POST /api/rsvp validates missing fields and email for Hadir with 400", async () => {

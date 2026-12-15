@@ -10,7 +10,7 @@ const adminDist = path.join(rootDir, "architectui-html-theme-free", "architectui
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
-for (const file of ["index.html", "styles.css", "app.js"]) {
+for (const file of ["index.html", "gift.html", "rsvp.html", "styles.css", "app.js"]) {
   fs.copyFileSync(path.join(rootDir, file), path.join(outDir, file));
 }
 

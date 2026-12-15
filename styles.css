@@ -1170,10 +1170,186 @@ button {
   box-shadow: var(--shadow-floating);
 }
 
+/* =========================================================
+   DEDICATED SUBPAGES (gift.html & rsvp.html)
+   Proportional clamp() scaling calibrated for 360px -> 1440px
+   ========================================================= */
+.subpage-body {
+  min-height: 100dvh;
+  background-color: var(--surface-canvas);
+}
+
+.subpage-shell {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, calc(1.3px + 2.96vw), 44px);
+}
+
+.subpage-card {
+  position: relative;
+  width: min(100%, 1080px);
+  min-height: clamp(540px, 78dvh, 760px);
+  padding: clamp(64px, calc(48px + 4.44vw), 112px) clamp(16px, calc(0px + 4.44vw), 64px) clamp(24px, calc(16px + 2.22vw), 48px);
+  background-color: var(--surface-display);
+  border-radius: clamp(16px, calc(12px + 1.11vw), 28px);
+  box-shadow: var(--shadow-floating);
+  display: flex;
+  flex-direction: column;
+}
+
+.subpage-ornaments {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.subpage-ornament {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.subpage-ornament--tl {
+  top: clamp(-24px, calc(-3.3px - 1.44vw), -8px);
+  left: clamp(-24px, calc(-3.3px - 1.44vw), -8px);
+  width: clamp(88px, calc(37.3px + 14.07vw), 240px);
+  transform: scaleY(-1);
+}
+
+.subpage-ornament--tc {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(190px, calc(80px + 30.56vw), 520px);
+}
+
+.subpage-ornament--tr {
+  top: clamp(-24px, calc(-3.3px - 1.44vw), -8px);
+  right: clamp(-24px, calc(-3.3px - 1.44vw), -8px);
+  width: clamp(88px, calc(37.3px + 14.07vw), 240px);
+  transform: scale(-1, -1);
+}
+
+.subpage-ornament--bl {
+  bottom: 0;
+  left: 0;
+  width: clamp(84px, calc(25.3px + 16.3vw), 260px);
+  transform: scaleX(-1);
+}
+
+.subpage-ornament--br {
+  bottom: 0;
+  right: 0;
+  width: clamp(84px, calc(25.3px + 16.3vw), 260px);
+}
+
+.subpage-dove-side {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(110px, calc(45px + 7.5vw), 195px);
+  pointer-events: none;
+}
+
+.subpage-dove-side--left {
+  left: clamp(16px, 3vw, 44px);
+}
+
+.subpage-dove-side--right {
+  right: clamp(16px, 3vw, 44px);
+  transform: translateY(-50%) scaleX(-1);
+}
+
+.subpage-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.subpage-gift-stage {
+  grid-template-columns: clamp(112px, calc(82.7px + 8.15vw), 200px) minmax(0, 1fr) clamp(112px, calc(82.7px + 8.15vw), 200px);
+  gap: clamp(12px, calc(4px + 2.22vw), 36px);
+}
+
+.subpage-rsvp-wrap {
+  justify-content: center;
+}
+
+.subpage-rsvp-stage {
+  width: min(100%, 460px);
+}
+
+.subpage-couple-tag {
+  margin: 0 0 4px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: clamp(13px, calc(12px + 0.28vw), 16px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-primary);
+}
+
+.subpage-footer-action {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(20px, calc(14px + 1.67vw), 36px);
+}
+
+.rsvp-success-card {
+  padding: clamp(20px, calc(16px + 1.11vw), 32px);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--stroke-dark);
+  background: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.rsvp-success-title {
+  margin: 0 0 8px;
+  font-family: var(--font-script);
+  font-size: clamp(32px, calc(26px + 1.67vw), 48px);
+  font-weight: 400;
+  color: var(--brand-primary);
+}
+
+.rsvp-success-message {
+  margin: 0 0 20px;
+  font-size: clamp(16px, calc(14.7px + 0.37vw), 20px);
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.rsvp-success-actions {
+  display: flex;
+  justify-content: center;
+}
+
 /* Responsive structural breakpoints (sizes/positions scale fluidly via clamp above) */
 @media (max-width: 900px) {
-  .rsvp-dove-side {
+  .rsvp-dove-side,
+  .subpage-dove-side {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .subpage-gift-stage {
+    grid-template-columns: repeat(2, minmax(0, 168px));
+    justify-content: center;
+    gap: clamp(10px, 3vw, 20px);
+  }
+  .subpage-gift-center {
+    grid-column: 1 / -1;
+    order: -1;
+    min-height: auto;
+    margin-bottom: clamp(8px, 2vw, 18px);
   }
 }
 

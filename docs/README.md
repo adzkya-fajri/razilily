@@ -24,8 +24,10 @@ Proyek ini mendukung dua mode runtime:
 ```text
 thewedding01/
 ├── index.html                  # Halaman utama undangan pernikahan
-├── styles.css                  # Styling undangan & modal (Gift, RSVP, Lightbox)
-├── app.js                      # Logika modal, copy rekening, & submit POST /api/rsvp
+├── gift.html                   # Halaman khusus Wedding Gift (Intro, Bank BRI, QRIS)
+├── rsvp.html                   # Halaman khusus konfirmasi RSVP & E-Ticket QR
+├── styles.css                  # Styling undangan & halaman Gift/RSVP (fluid clamp scaling)
+├── app.js                      # Logika Wedding Gift, form RSVP, & gallery lightbox
 ├── assets/                     # Gambar ilustrasi, foto galeri, QRIS
 ├── architectui-html-theme-free/# Source & build hasil dashboard admin (/admin/)
 │   ├── src/scripts-init/wedding-rsvp.js  # Logika dashboard (login, KPI, Chart.js, tabel, CSV)

@@ -1,191 +1,201 @@
 (() => {
-  const giftModal = document.getElementById("giftModal");
-  const rsvpModal = document.getElementById("rsvpModal");
   const lightboxModal = document.getElementById("lightboxModal");
   const toastEl = document.getElementById("toast");
 
   let toastTimer = null;
 
   function showToast(message) {
+    if (!toastEl) return;
     toastEl.textContent = message;
     toastEl.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.hidden = true;
-    }, 2800);
+    }, 3200);
   }
 
   function openModal(modal) {
+    if (!modal) return;
     modal.hidden = false;
     document.body.style.overflow = "hidden";
   }
 
   function closeModal(modal) {
+    if (!modal) return;
     modal.hidden = true;
-    if (giftModal.hidden && rsvpModal.hidden && lightboxModal.hidden) {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = "";
   }
 
-  // Close on backdrop click or Escape key
-  [giftModal, rsvpModal, lightboxModal].forEach((modal) => {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal(modal);
-    });
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      [giftModal, rsvpModal, lightboxModal].forEach((m) => {
-        if (!m.hidden) closeModal(m);
-      });
-    }
-  });
-
   // =========================================================
-  // WEDDING GIFT MODAL (desktop gift1 / gift2 / gift3)
+  // WEDDING GIFT PAGE (gift.html)
   // =========================================================
   const giftTabs = document.querySelectorAll("[data-gift-tab]");
   const introPanel = document.getElementById("giftPanelIntro");
   const bankPanel = document.getElementById("giftPanelBank");
   const qrisPanel = document.getElementById("giftPanelQris");
 
-  function setGiftView(mode) {
-    giftTabs.forEach((t) => {
-      const active = t.dataset.giftTab === mode;
-      t.classList.toggle("is-active", active);
-      t.setAttribute("aria-selected", String(active));
+  if (giftTabs.length && introPanel && bankPanel && qrisPanel) {
+    function setGiftView(mode) {
+      giftTabs.forEach((t) => {
+        const active = t.dataset.giftTab === mode;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      introPanel.hidden = mode !== "intro";
+      bankPanel.hidden = mode !== "bank";
+      qrisPanel.hidden = mode !== "qris";
+    }
+
+    setGiftView("intro");
+
+    giftTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        setGiftView(tab.dataset.giftTab);
+      });
     });
-    introPanel.hidden = mode !== "intro";
-    bankPanel.hidden = mode !== "bank";
-    qrisPanel.hidden = mode !== "qris";
+
+    const copyAccountBtn = document.getElementById("copyAccountBtn");
+    const accountNumberEl = document.getElementById("accountNumber");
+    if (copyAccountBtn && accountNumberEl) {
+      copyAccountBtn.addEventListener("click", async () => {
+        const account = accountNumberEl.textContent.trim();
+        const originalText = copyAccountBtn.textContent;
+        try {
+          await navigator.clipboard.writeText(account.replace(/\s+/g, ""));
+          copyAccountBtn.textContent = "Tersalin ✓";
+          showToast(`Nomor rekening ${account} berhasil disalin`);
+          setTimeout(() => {
+            copyAccountBtn.textContent = originalText;
+          }, 2000);
+        } catch {
+          showToast(`Nomor rekening: ${account}`);
+        }
+      });
+    }
   }
 
-  document.getElementById("openGiftBtn").addEventListener("click", () => {
-    setGiftView("intro");
-    openModal(giftModal);
-  });
-
-  document.getElementById("closeGiftBtn").addEventListener("click", () => {
-    closeModal(giftModal);
-  });
-
-  giftTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      setGiftView(tab.dataset.giftTab);
-    });
-  });
-
-  document.getElementById("copyAccountBtn").addEventListener("click", async () => {
-    const account = document.getElementById("accountNumber").textContent.trim();
-    try {
-      await navigator.clipboard.writeText(account.replace(/\s+/g, ""));
-      showToast(`Nomor rekening ${account} berhasil disalin`);
-    } catch {
-      showToast(`Nomor rekening: ${account}`);
-    }
-  });
-
   // =========================================================
-  // RSVP MODAL
+  // RSVP PAGE (rsvp.html)
   // =========================================================
   const rsvpForm = document.getElementById("rsvpForm");
-  const rsvpEmail = document.getElementById("rsvpEmail");
-  const rsvpAttendance = document.getElementById("rsvpAttendance");
-  const rsvpGuests = document.getElementById("rsvpGuests");
-  const rsvpError = document.getElementById("rsvpError");
-  const rsvpSubmitBtn = rsvpForm.querySelector('button[type="submit"]');
+  if (rsvpForm) {
+    const rsvpEmail = document.getElementById("rsvpEmail");
+    const rsvpAttendance = document.getElementById("rsvpAttendance");
+    const rsvpGuests = document.getElementById("rsvpGuests");
+    const rsvpError = document.getElementById("rsvpError");
+    const rsvpSubmitBtn = rsvpForm.querySelector('button[type="submit"]');
+    const rsvpSuccessCard = document.getElementById("rsvpSuccessCard");
+    const rsvpSuccessMessage = document.getElementById("rsvpSuccessMessage");
+    const rsvpAnotherBtn = document.getElementById("rsvpAnotherBtn");
 
-  document.getElementById("openRsvpBtn").addEventListener("click", () => {
-    openModal(rsvpModal);
-  });
-
-  document.getElementById("closeRsvpBtn").addEventListener("click", () => {
-    closeModal(rsvpModal);
-  });
-
-  rsvpAttendance.addEventListener("change", () => {
-    const notAttending = rsvpAttendance.value === "Tidak Hadir";
-    rsvpGuests.disabled = notAttending;
-    rsvpGuests.required = !notAttending;
-    rsvpEmail.disabled = notAttending;
-    rsvpEmail.required = !notAttending;
-    if (notAttending) {
-      rsvpGuests.value = "";
-      rsvpEmail.value = "";
-    }
-  });
-
-  rsvpForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const name = document.getElementById("rsvpName").value.trim();
-    const email = rsvpEmail.value.trim();
-    const attendance = rsvpAttendance.value;
-    const guests = rsvpGuests.value;
-    const wish = document.getElementById("rsvpWish").value.trim();
-
-    if (!name || !attendance || (attendance === "Hadir" && (!email || !guests)) || !wish) {
-      rsvpError.textContent = "Mohon lengkapi nama, email, konfirmasi kehadiran, jumlah tamu, dan ucapan.";
-      rsvpError.hidden = false;
-      return;
+    function syncAttendanceFields() {
+      const notAttending = rsvpAttendance.value === "Tidak Hadir";
+      rsvpGuests.disabled = notAttending;
+      rsvpGuests.required = !notAttending;
+      rsvpEmail.disabled = notAttending;
+      rsvpEmail.required = !notAttending;
+      if (notAttending) {
+        rsvpGuests.value = "";
+        rsvpEmail.value = "";
+      }
     }
 
-    if (attendance === "Hadir" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      rsvpError.textContent = "Format alamat email tidak valid.";
-      rsvpError.hidden = false;
-      return;
-    }
+    rsvpAttendance.addEventListener("change", syncAttendanceFields);
 
-    rsvpError.hidden = true;
-    const defaultLabel = rsvpSubmitBtn.textContent;
-    rsvpSubmitBtn.disabled = true;
-    rsvpSubmitBtn.textContent = "Mengirim...";
+    rsvpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("rsvpName").value.trim();
+      const email = rsvpEmail.value.trim();
+      const attendance = rsvpAttendance.value;
+      const guests = rsvpGuests.value;
+      const wish = document.getElementById("rsvpWish").value.trim();
 
-    try {
-      const res = await fetch("/api/rsvp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, attendance, guests, wish }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || "Gagal menyimpan RSVP. Silakan coba lagi.");
+      if (!name || !attendance || (attendance === "Hadir" && (!email || !guests)) || !wish) {
+        rsvpError.textContent = "Mohon lengkapi nama, email, konfirmasi kehadiran, jumlah tamu, dan ucapan.";
+        rsvpError.hidden = false;
+        return;
       }
 
-      rsvpForm.reset();
-      rsvpGuests.disabled = false;
-      rsvpGuests.required = true;
-      rsvpEmail.disabled = false;
-      rsvpEmail.required = true;
-      closeModal(rsvpModal);
-      showToast(
-        data.message ||
+      if (attendance === "Hadir" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        rsvpError.textContent = "Format alamat email tidak valid.";
+        rsvpError.hidden = false;
+        return;
+      }
+
+      rsvpError.hidden = true;
+      const defaultLabel = rsvpSubmitBtn.textContent;
+      rsvpSubmitBtn.disabled = true;
+      rsvpSubmitBtn.textContent = "Mengirim...";
+
+      try {
+        const res = await fetch("/api/rsvp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, attendance, guests, wish }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Gagal menyimpan RSVP. Silakan coba lagi.");
+        }
+
+        const successMsg =
+          data.message ||
           (attendance === "Hadir"
-            ? "Terima kasih! Tiket QR Check-in telah dikirim ke email Anda."
-            : "Terima kasih! Konfirmasi RSVP Anda telah tersimpan."),
-      );
-    } catch (err) {
-      rsvpError.textContent = err.message || "Terjadi kesalahan koneksi ke server.";
-      rsvpError.hidden = false;
-    } finally {
-      rsvpSubmitBtn.disabled = false;
-      rsvpSubmitBtn.textContent = defaultLabel;
+            ? `Terima kasih! Tiket QR Check-in telah dikirim ke ${email}.`
+            : "Terima kasih! Konfirmasi RSVP Anda telah tersimpan.");
+
+        rsvpForm.reset();
+        syncAttendanceFields();
+
+        if (rsvpSuccessCard && rsvpSuccessMessage) {
+          rsvpSuccessMessage.textContent = successMsg;
+          rsvpForm.hidden = true;
+          rsvpSuccessCard.hidden = false;
+        }
+        showToast(successMsg);
+      } catch (err) {
+        rsvpError.textContent = err.message || "Terjadi kesalahan koneksi ke server.";
+        rsvpError.hidden = false;
+      } finally {
+        rsvpSubmitBtn.disabled = false;
+        rsvpSubmitBtn.textContent = defaultLabel;
+      }
+    });
+
+    if (rsvpAnotherBtn && rsvpSuccessCard) {
+      rsvpAnotherBtn.addEventListener("click", () => {
+        rsvpSuccessCard.hidden = true;
+        rsvpForm.hidden = false;
+      });
     }
-  });
+  }
 
   // =========================================================
-  // GALLERY LIGHTBOX
+  // GALLERY LIGHTBOX (index.html)
   // =========================================================
   const lightboxImg = document.getElementById("lightboxImg");
+  const closeLightboxBtn = document.getElementById("closeLightboxBtn");
 
-  document.querySelectorAll("[data-lightbox]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      lightboxImg.src = btn.dataset.lightbox;
-      openModal(lightboxModal);
+  if (lightboxModal && lightboxImg) {
+    lightboxModal.addEventListener("click", (e) => {
+      if (e.target === lightboxModal) closeModal(lightboxModal);
     });
-  });
 
-  document.getElementById("closeLightboxBtn").addEventListener("click", () => {
-    closeModal(lightboxModal);
-  });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !lightboxModal.hidden) {
+        closeModal(lightboxModal);
+      }
+    });
+
+    document.querySelectorAll("[data-lightbox]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lightboxImg.src = btn.dataset.lightbox;
+        openModal(lightboxModal);
+      });
+    });
+
+    closeLightboxBtn?.addEventListener("click", () => {
+      closeModal(lightboxModal);
+    });
+  }
 })();

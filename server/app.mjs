@@ -595,8 +595,9 @@ export function createRequestHandler({ db, env = process.env }) {
         return;
       }
 
-      // 6. Static serving: / -> Wedding Invitation
-      const staticPath = pathname === "/" ? "index.html" : pathname;
+      // 6. Static serving: / -> Wedding Invitation & dedicated pages
+      const cleanRouteMap = { "/": "index.html", "/gift": "gift.html", "/rsvp": "rsvp.html" };
+      const staticPath = cleanRouteMap[pathname] || pathname;
       if (serveStaticFile(res, PROJECT_ROOT, staticPath)) return;
 
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit RSVP — The Wedding of Razi &amp; Lily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Rochester&family=Rokkitt:wght@400;500;600;700&family=Rye&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="subpage-body">
+  <main class="subpage-shell">
+    <section class="subpage-card subpage-card--rsvp" aria-labelledby="rsvpPageTitle">
+      <div class="subpage-ornaments" aria-hidden="true">
+        <img src="./assets/floral-top-center.png" alt="" class="subpage-ornament subpage-ornament--tc" />
+        <img src="./assets/floral-rose-corner.png" alt="" class="subpage-ornament subpage-ornament--bl" />
+        <img src="./assets/floral-rose-corner.png" alt="" class="subpage-ornament subpage-ornament--br" />
+        <img src="./assets/dove-side.png" alt="" class="subpage-dove-side subpage-dove-side--left" />
+        <img src="./assets/dove-side.png" alt="" class="subpage-dove-side subpage-dove-side--right" />
+      </div>
+
+      <div class="subpage-content subpage-rsvp-wrap">
+        <div class="rsvp-stage subpage-rsvp-stage">
+          <p class="subpage-couple-tag">The Wedding of Razi &amp; Lily</p>
+          <h1 class="rsvp-figma-title" id="rsvpPageTitle">Submit RSVP</h1>
+
+          <form id="rsvpForm" class="rsvp-form" novalidate>
+            <div class="form-group">
+              <label for="rsvpName" class="form-label">Nama</label>
+              <input
+                type="text"
+                id="rsvpName"
+                name="name"
+                class="form-control form-control--figma"
+                placeholder="Masukan Nama lengkap"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="rsvpEmail" class="form-label">Email (Untuk Tiket QR Check-in)</label>
+              <input
+                type="email"
+                id="rsvpEmail"
+                name="email"
+                class="form-control form-control--figma"
+                placeholder="nama@email.com"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rsvpAttendance" class="form-label">Konfirmasi kehadiran</label>
+                <select id="rsvpAttendance" name="attendance" class="form-control form-control--figma" required>
+                  <option value="">konfirmasi Kehadiran</option>
+                  <option value="Hadir">Hadir</option>
+                  <option value="Tidak Hadir">Tidak Hadir</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="rsvpGuests" class="form-label">Tamu Yang Hadir</label>
+                <select id="rsvpGuests" name="guests" class="form-control form-control--figma" required>
+                  <option value="">Jumlah Tamu Yang Hadir</option>
+                  <option value="1">1 Orang</option>
+                  <option value="2">2 Orang</option>
+                  <option value="3">3 Orang</option>
+                  <option value="4+">4+ Orang</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="rsvpWish" class="form-label">Ucapan</label>
+              <textarea
+                id="rsvpWish"
+                name="wish"
+                rows="3"
+                class="form-control form-control--figma form-control--textarea"
+                placeholder="Kirim doa &amp; kalimat ucapan untuk mempelai"
+                required
+              ></textarea>
+            </div>
+
+            <p class="form-error" id="rsvpError" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-pill btn-pill--md">Submit RSVP</button>
+            </div>
+          </form>
+
+          <div class="rsvp-success-card" id="rsvpSuccessCard" hidden>
+            <h2 class="rsvp-success-title">Terima Kasih!</h2>
+            <p class="rsvp-success-message" id="rsvpSuccessMessage"></p>
+            <div class="rsvp-success-actions">
+              <button type="button" class="btn-pill btn-pill--sm" id="rsvpAnotherBtn">Kirim RSVP Lain</button>
+            </div>
+          </div>
+
+          <div class="subpage-footer-action">
+            <a href="./index.html#rsvp" class="wood-back-btn">
+              <img src="./assets/wood-back.png" alt="" class="wood-back-bg" aria-hidden="true" />
+              <span>back to home</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./app.js"></script>
+</body>
+</html>

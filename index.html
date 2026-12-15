@@ -152,9 +152,9 @@
         </div>
         <div class="rsvp-cta-copy">
           <p class="rsvp-cta-text">Kindly confirm your<br />attendance</p>
-          <button type="button" class="btn-pill btn-pill--lg" id="openRsvpBtn">
+          <a href="./rsvp.html" class="btn-pill btn-pill--lg" id="openRsvpBtn">
             RSVP HERE
-          </button>
+          </a>
         </div>
       </div>
     </section>
@@ -171,10 +171,10 @@
           <p class="gift-message">
             Your presence and prayers are the greatest gift of all. However, if you wish to bless us with a gift, you may tap the envelope.
           </p>
-          <button type="button" class="envelope-btn" id="openGiftBtn" aria-label="Open Wedding Gift options">
+          <a href="./gift.html" class="envelope-btn" id="openGiftBtn" aria-label="Open Wedding Gift options">
             <img src="./assets/envelope.png" alt="Tap to Open Wedding Gift Envelope" class="envelope-img" />
             <span class="envelope-label">Tap to Open</span>
-          </button>
+          </a>
         </div>
       </div>
     </section>
@@ -191,163 +191,6 @@
       </div>
     </footer>
   </main>
-
-  <!-- MODAL: WEDDING GIFT (desktop gift1 / gift2 / gift3) -->
-  <div class="modal-backdrop" id="giftModal" role="dialog" aria-modal="true" aria-labelledby="giftModalTitle" hidden>
-    <div class="modal-card modal-card--figma">
-      <img src="./assets/floral-corner.png" alt="" class="modal-ornament modal-ornament--tl" aria-hidden="true" />
-      <img src="./assets/floral-top-center.png" alt="" class="modal-ornament modal-ornament--tc" aria-hidden="true" />
-      <img src="./assets/floral-corner.png" alt="" class="modal-ornament modal-ornament--tr" aria-hidden="true" />
-      <img src="./assets/floral-rose-corner.png" alt="" class="modal-ornament modal-ornament--bl" aria-hidden="true" />
-      <img src="./assets/floral-rose-corner.png" alt="" class="modal-ornament modal-ornament--br" aria-hidden="true" />
-
-      <div class="gift-stage" role="tablist" aria-label="Gift payment methods">
-        <button type="button" class="wood-method-btn" role="tab" aria-selected="false" data-gift-tab="bank">
-          <img src="./assets/dove-left.png" alt="" class="wood-dove" aria-hidden="true" />
-          <div class="wood-sign">
-            <img src="./assets/wood-sign-left.png" alt="" class="wood-sign-bg" aria-hidden="true" />
-            <div class="wood-sign-content">
-              <img src="./assets/bank-icon.png" alt="" class="wood-icon" />
-              <span>Via Bank</span>
-            </div>
-          </div>
-        </button>
-
-        <div class="gift-center-stage">
-          <!-- Intro (desktop gift1) -->
-          <div class="gift-panel" id="giftPanelIntro">
-            <h2 class="gift-intro-names" id="giftModalTitle">Razi &amp; Lily</h2>
-            <p class="gift-intro-loc">Ngaglik, Sleman,<br />Yogyakarta</p>
-            <p class="gift-intro-prompt">Select Gift Method</p>
-          </div>
-
-          <!-- Bank Panel (desktop gift3) -->
-          <div class="gift-panel" id="giftPanelBank" hidden>
-            <div class="bank-brand-row">
-              <img src="./assets/bri-icon.png" alt="BRI" class="bri-emblem" />
-              <img src="./assets/bri-logo.png" alt="Bank BRI" class="bank-logo" />
-            </div>
-            <p class="bank-account" id="accountNumber">1928 2861 7296</p>
-            <p class="bank-holder">Razi &amp; Lily</p>
-            <button type="button" class="btn-pill btn-pill--sm" id="copyAccountBtn">
-              Copy Account Number
-            </button>
-          </div>
-
-          <!-- QRIS Panel (desktop gift2) -->
-          <div class="gift-panel" id="giftPanelQris" hidden>
-            <p class="qris-heading">Wedding Gift</p>
-            <img src="./assets/qris-code.png" alt="QRIS Wedding Gift Razi & Lily" class="qris-image" />
-            <p class="qris-name">Razi &amp; Lily</p>
-          </div>
-        </div>
-
-        <button type="button" class="wood-method-btn" role="tab" aria-selected="false" data-gift-tab="qris">
-          <img src="./assets/dove-right.png" alt="" class="wood-dove" aria-hidden="true" />
-          <div class="wood-sign">
-            <img src="./assets/wood-sign-right.png" alt="" class="wood-sign-bg" aria-hidden="true" />
-            <div class="wood-sign-content">
-              <img src="./assets/qris-logo.png" alt="" class="wood-icon wood-icon--qris" />
-              <span>Via Qris</span>
-            </div>
-          </div>
-        </button>
-      </div>
-
-      <div class="modal-footer-action">
-        <button type="button" class="wood-back-btn" id="closeGiftBtn">
-          <img src="./assets/wood-back.png" alt="" class="wood-back-bg" aria-hidden="true" />
-          <span>back to home</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: RSVP FORM (desktop RSVP 174:1933) -->
-  <div class="modal-backdrop" id="rsvpModal" role="dialog" aria-modal="true" aria-labelledby="rsvpModalTitle" hidden>
-    <div class="modal-card modal-card--figma modal-card--rsvp">
-      <img src="./assets/floral-top-center.png" alt="" class="modal-ornament modal-ornament--tc" aria-hidden="true" />
-      <img src="./assets/floral-rose-corner.png" alt="" class="modal-ornament modal-ornament--bl" aria-hidden="true" />
-      <img src="./assets/floral-rose-corner.png" alt="" class="modal-ornament modal-ornament--br" aria-hidden="true" />
-      <img src="./assets/dove-side.png" alt="" class="rsvp-dove-side rsvp-dove-side--left" aria-hidden="true" />
-      <img src="./assets/dove-side.png" alt="" class="rsvp-dove-side rsvp-dove-side--right" aria-hidden="true" />
-
-      <div class="rsvp-stage">
-        <h2 class="rsvp-figma-title" id="rsvpModalTitle">Submit RSVP</h2>
-
-        <form id="rsvpForm" class="rsvp-form" novalidate>
-          <div class="form-group">
-            <label for="rsvpName" class="form-label">Nama</label>
-            <input
-              type="text"
-              id="rsvpName"
-              name="name"
-              class="form-control form-control--figma"
-              placeholder="Masukan Nama lengkap"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="rsvpEmail" class="form-label">Email (Untuk Tiket QR Check-in)</label>
-            <input
-              type="email"
-              id="rsvpEmail"
-              name="email"
-              class="form-control form-control--figma"
-              placeholder="nama@email.com"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="rsvpAttendance" class="form-label">Konfirmasi kehadiran</label>
-            <select id="rsvpAttendance" name="attendance" class="form-control form-control--figma" required>
-              <option value="">konfirmasi Kehadiran</option>
-              <option value="Hadir">Hadir</option>
-              <option value="Tidak Hadir">Tidak Hadir</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="rsvpGuests" class="form-label">Tamu Yang Hadir</label>
-            <select id="rsvpGuests" name="guests" class="form-control form-control--figma" required>
-              <option value="">Jumlah Tamu Yang Hadir</option>
-              <option value="1">1 Orang</option>
-              <option value="2">2 Orang</option>
-              <option value="3">3 Orang</option>
-              <option value="4+">4+ Orang</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="rsvpWish" class="form-label">Ucapan</label>
-            <input
-              type="text"
-              id="rsvpWish"
-              name="wish"
-              class="form-control form-control--figma"
-              placeholder="kirim Kalimat Ucapan"
-              required
-            />
-          </div>
-
-          <p class="form-error" id="rsvpError" role="alert" hidden></p>
-
-          <div class="form-actions">
-            <button type="submit" class="btn-pill btn-pill--md">Submit RSVP</button>
-          </div>
-        </form>
-
-        <div class="modal-footer-action">
-          <button type="button" class="wood-back-btn" id="closeRsvpBtn">
-            <img src="./assets/wood-back.png" alt="" class="wood-back-bg" aria-hidden="true" />
-            <span>back to home</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL: GALLERY LIGHTBOX -->
   <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Gallery photo preview" hidden>

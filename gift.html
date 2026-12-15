@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wedding Gift — The Wedding of Razi &amp; Lily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Rochester&family=Rokkitt:wght@400;500;600;700&family=Rye&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="subpage-body">
+  <main class="subpage-shell">
+    <section class="subpage-card subpage-card--gift" aria-labelledby="giftPageTitle">
+      <div class="subpage-ornaments" aria-hidden="true">
+        <img src="./assets/floral-corner.png" alt="" class="subpage-ornament subpage-ornament--tl" />
+        <img src="./assets/floral-top-center.png" alt="" class="subpage-ornament subpage-ornament--tc" />
+        <img src="./assets/floral-corner.png" alt="" class="subpage-ornament subpage-ornament--tr" />
+        <img src="./assets/floral-rose-corner.png" alt="" class="subpage-ornament subpage-ornament--bl" />
+        <img src="./assets/floral-rose-corner.png" alt="" class="subpage-ornament subpage-ornament--br" />
+      </div>
+
+      <div class="subpage-content">
+        <div class="gift-stage subpage-gift-stage" role="tablist" aria-label="Gift payment methods">
+          <button type="button" class="wood-method-btn" role="tab" aria-selected="false" data-gift-tab="bank">
+            <img src="./assets/dove-left.png" alt="" class="wood-dove" aria-hidden="true" />
+            <div class="wood-sign">
+              <img src="./assets/wood-sign-left.png" alt="" class="wood-sign-bg" aria-hidden="true" />
+              <div class="wood-sign-content">
+                <img src="./assets/bank-icon.png" alt="" class="wood-icon" />
+                <span>Via Bank</span>
+              </div>
+            </div>
+          </button>
+
+          <div class="gift-center-stage subpage-gift-center">
+            <!-- Intro (gift1) -->
+            <div class="gift-panel" id="giftPanelIntro">
+              <h1 class="gift-intro-names" id="giftPageTitle">Razi &amp; Lily</h1>
+              <p class="gift-intro-loc">Ngaglik, Sleman,<br />Yogyakarta</p>
+              <p class="gift-intro-prompt">Select Gift Method</p>
+            </div>
+
+            <!-- Bank Panel (gift3) -->
+            <div class="gift-panel" id="giftPanelBank" hidden>
+              <div class="bank-brand-row">
+                <img src="./assets/bri-icon.png" alt="BRI" class="bri-emblem" />
+                <img src="./assets/bri-logo.png" alt="Bank BRI" class="bank-logo" />
+              </div>
+              <p class="bank-account" id="accountNumber">1928 2861 7296</p>
+              <p class="bank-holder">Razi &amp; Lily</p>
+              <button type="button" class="btn-pill btn-pill--sm" id="copyAccountBtn">
+                Copy Account Number
+              </button>
+            </div>
+
+            <!-- QRIS Panel (gift2) -->
+            <div class="gift-panel" id="giftPanelQris" hidden>
+              <p class="qris-heading">Wedding Gift</p>
+              <img src="./assets/qris-code.png" alt="QRIS Wedding Gift Razi & Lily" class="qris-image" />
+              <p class="qris-name">Razi &amp; Lily</p>
+            </div>
+          </div>
+
+          <button type="button" class="wood-method-btn" role="tab" aria-selected="false" data-gift-tab="qris">
+            <img src="./assets/dove-right.png" alt="" class="wood-dove" aria-hidden="true" />
+            <div class="wood-sign">
+              <img src="./assets/wood-sign-right.png" alt="" class="wood-sign-bg" aria-hidden="true" />
+              <div class="wood-sign-content">
+                <img src="./assets/qris-logo.png" alt="" class="wood-icon wood-icon--qris" />
+                <span>Via Qris</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <div class="subpage-footer-action">
+          <a href="./index.html#gift" class="wood-back-btn">
+            <img src="./assets/wood-back.png" alt="" class="wood-back-bg" aria-hidden="true" />
+            <span>back to home</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./app.js"></script>
+</body>
+</html>

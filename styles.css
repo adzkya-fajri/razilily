@@ -1176,7 +1176,7 @@ button {
    ========================================================= */
 .subpage-body {
   min-height: 100dvh;
-  background-color: var(--surface-canvas);
+  background-color: var(--surface-display);
 }
 
 .subpage-shell {
@@ -1194,7 +1194,6 @@ button {
   padding: clamp(64px, calc(48px + 4.44vw), 112px) clamp(16px, calc(0px + 4.44vw), 64px) clamp(24px, calc(16px + 2.22vw), 48px);
   background-color: var(--surface-display);
   border-radius: clamp(16px, calc(12px + 1.11vw), 28px);
-  box-shadow: var(--shadow-floating);
   display: flex;
   flex-direction: column;
 }

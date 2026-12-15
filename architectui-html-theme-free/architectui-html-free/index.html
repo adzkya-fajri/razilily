@@ -504,10 +504,10 @@
                         </div>
                     </div>
             
-                    <!-- QR CHECK-IN SCANNER -->
+                    <!-- QR CHECK-IN SCANNER + CHARTS (1 CARD) -->
                     <div class="card mb-4">
                         <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-                            <span><i class="fa fa-qrcode me-2"></i>Pemindai Tiket QR Check-in</span>
+                            <span><i class="fa fa-qrcode me-2"></i>Pemindai Tiket QR Check-in &amp; Statistik</span>
                             <div class="d-flex flex-wrap align-items-center gap-2">
                                 <select id="cameraSelect" class="form-select form-select-sm d-none" style="max-width: 220px;"></select>
                                 <button type="button" id="startScannerBtn" class="btn btn-wedding-primary btn-sm">
@@ -519,7 +519,7 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <div class="row g-3 align-items-start">
+                            <div class="row g-4 align-items-start">
                                 <div class="col-lg-5">
                                     <div id="qrReader" class="border rounded bg-light p-2 text-center text-muted small" style="min-height: 180px;">
                                         Klik <strong>Start Kamera</strong> untuk memindai tiket QR tamu, atau masukkan kode tiket di bawah.
@@ -534,9 +534,7 @@
                                         />
                                         <button type="submit" class="btn btn-wedding-primary">Check-in</button>
                                     </form>
-                                </div>
-                                <div class="col-lg-7">
-                                    <div id="scanResultCard" class="alert d-none mb-0" role="status">
+                                    <div id="scanResultCard" class="alert d-none mt-3 mb-0" role="status">
                                         <div class="d-flex justify-content-between align-items-start gap-2">
                                             <div>
                                                 <h5 class="alert-heading mb-1" id="scanResultTitle"></h5>
@@ -549,24 +547,19 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-            
-                    <!-- CHART + SUMMARY (1 CARD) -->
-                    <div class="card mb-4">
-                        <div class="card-header">Perbandingan &amp; Tren Konfirmasi RSVP</div>
-                        <div class="card-body">
-                            <div class="d-flex flex-column align-items-center mb-4">
-                                <div class="small text-muted fw-bold text-uppercase mb-2">Perbandingan Kehadiran</div>
-                                <div style="max-width: 300px; width: 100%;">
-                                    <canvas id="rsvpRatioChart" height="200"></canvas>
+                                <div class="col-lg-7">
+                                    <div class="d-flex flex-column align-items-center mb-3">
+                                        <div class="small text-muted fw-bold text-uppercase mb-2">Perbandingan Kehadiran</div>
+                                        <div style="max-width: 240px; width: 100%;">
+                                            <canvas id="rsvpRatioChart" height="170"></canvas>
+                                        </div>
+                                    </div>
+                                    <hr class="my-3" />
+                                    <div>
+                                        <div class="small text-muted fw-bold text-uppercase mb-2">Tren Konfirmasi RSVP</div>
+                                        <canvas id="rsvpTrendChart" height="110"></canvas>
+                                    </div>
                                 </div>
-                            </div>
-                            <hr class="my-4" />
-                            <div>
-                                <div class="small text-muted fw-bold text-uppercase mb-2">Tren Konfirmasi RSVP</div>
-                                <canvas id="rsvpTrendChart" height="100"></canvas>
                             </div>
                         </div>
                     </div>

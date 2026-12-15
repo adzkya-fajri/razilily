@@ -553,24 +553,20 @@
                         </div>
                     </div>
             
-                    <!-- CHART + SUMMARY -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">Perbandingan Kehadiran</div>
-                                <div class="card-body d-flex align-items-center justify-content-center">
-                                    <div style="max-width: 320px; width: 100%;">
-                                        <canvas id="rsvpRatioChart" height="200"></canvas>
-                                    </div>
+                    <!-- CHART + SUMMARY (1 CARD) -->
+                    <div class="card mb-4">
+                        <div class="card-header">Perbandingan &amp; Tren Konfirmasi RSVP</div>
+                        <div class="card-body">
+                            <div class="d-flex flex-column align-items-center mb-4">
+                                <div class="small text-muted fw-bold text-uppercase mb-2">Perbandingan Kehadiran</div>
+                                <div style="max-width: 300px; width: 100%;">
+                                    <canvas id="rsvpRatioChart" height="200"></canvas>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">Tren Konfirmasi RSVP</div>
-                                <div class="card-body">
-                                    <canvas id="rsvpTrendChart" height="100"></canvas>
-                                </div>
+                            <hr class="my-4" />
+                            <div>
+                                <div class="small text-muted fw-bold text-uppercase mb-2">Tren Konfirmasi RSVP</div>
+                                <canvas id="rsvpTrendChart" height="100"></canvas>
                             </div>
                         </div>
                     </div>

@@ -21,6 +21,7 @@ const nextPageBtn = document.getElementById("nextPageBtn");
 const startScannerBtn = document.getElementById("startScannerBtn");
 const stopScannerBtn = document.getElementById("stopScannerBtn");
 const cameraSelect = document.getElementById("cameraSelect");
+const qrFileInput = document.getElementById("qrFileInput");
 const manualCheckinForm = document.getElementById("manualCheckinForm");
 const manualTicketInput = document.getElementById("manualTicketInput");
 const scanResultCard = document.getElementById("scanResultCard");
@@ -366,15 +367,68 @@ async function stopQrScanner() {
   resumeScannerBtn?.classList.add("d-none");
 }
 
-async function startQrScanner() {
+async function startQrScanner(explicitCameraId = null) {
   if (html5QrScanner) return;
-  const cameras = await Html5Qrcode.getCameras().catch(() => []);
-  if (!cameras.length) {
-    showScanResult("danger", "Kamera Tidak Ditemukan", "Pastikan izin kamera diberikan atau gunakan input kode tiket manual.", "");
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showScanResult(
+      "danger",
+      "Kamera Tidak Tersedia",
+      "Akses kamera membutuhkan HTTPS (buka lewat domain .workers.dev atau localhost), atau gunakan Scan Gambar QR / input kode manual.",
+      "",
+    );
     return;
   }
 
-  if (cameraSelect) {
+  const scanConfig = {
+    fps: 10,
+    qrbox: (viewfinderWidth, viewfinderHeight) => {
+      const side = Math.max(140, Math.min(240, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.72)));
+      return { width: side, height: side };
+    },
+  };
+
+  const onDecode = async (decodedText) => {
+    if (isProcessingScan || isScannerPaused) return;
+    isProcessingScan = true;
+    try {
+      html5QrScanner.pause(true);
+      isScannerPaused = true;
+    } catch {
+      // Ignore pause error
+    }
+    await submitCheckinToken(decodedText);
+    isProcessingScan = false;
+  };
+
+  html5QrScanner = new Html5Qrcode("qrReader");
+  const target = explicitCameraId || { facingMode: "environment" };
+
+  try {
+    await html5QrScanner.start(target, scanConfig, onDecode, () => {});
+  } catch (firstErr) {
+    try {
+      if (!explicitCameraId) {
+        await html5QrScanner.start({ facingMode: "user" }, scanConfig, onDecode, () => {});
+      } else {
+        throw firstErr;
+      }
+    } catch (err) {
+      await stopQrScanner();
+      const msg =
+        err?.name === "NotAllowedError"
+          ? "Izin kamera ditolak oleh browser. Aktifkan izin kamera di pengaturan browser lalu coba lagi."
+          : err?.message || "Gagal membuka kamera. Gunakan Scan Gambar QR atau input kode manual.";
+      showScanResult("danger", "Kamera Gagal Dibuka", msg, "");
+      return;
+    }
+  }
+
+  startScannerBtn?.classList.add("d-none");
+  stopScannerBtn?.classList.remove("d-none");
+
+  const cameras = await Html5Qrcode.getCameras().catch(() => []);
+  if (cameraSelect && cameras.length) {
     cameraSelect.innerHTML = "";
     for (const cam of cameras) {
       const opt = document.createElement("option");
@@ -382,33 +436,14 @@ async function startQrScanner() {
       opt.textContent = cam.label || `Kamera ${cameraSelect.length + 1}`;
       cameraSelect.appendChild(opt);
     }
-    const backCam = cameras.find((c) => /back|rear|environment/i.test(c.label || ""));
-    if (backCam) cameraSelect.value = backCam.id;
+    if (explicitCameraId) {
+      cameraSelect.value = explicitCameraId;
+    } else {
+      const backCam = cameras.find((c) => /back|rear|environment/i.test(c.label || ""));
+      if (backCam) cameraSelect.value = backCam.id;
+    }
     cameraSelect.classList.remove("d-none");
   }
-
-  const cameraId = cameraSelect?.value || cameras[0].id;
-  html5QrScanner = new Html5Qrcode("qrReader");
-  await html5QrScanner.start(
-    cameraId,
-    { fps: 10, qrbox: { width: 220, height: 220 } },
-    async (decodedText) => {
-      if (isProcessingScan || isScannerPaused) return;
-      isProcessingScan = true;
-      try {
-        html5QrScanner.pause(true);
-        isScannerPaused = true;
-      } catch {
-        // Ignore pause error
-      }
-      await submitCheckinToken(decodedText);
-      isProcessingScan = false;
-    },
-    () => {},
-  );
-
-  startScannerBtn?.classList.add("d-none");
-  stopScannerBtn?.classList.remove("d-none");
 }
 
 async function refreshAll() {
@@ -486,6 +521,33 @@ statusFilter?.addEventListener("change", () => {
 
 startScannerBtn?.addEventListener("click", () => {
   startQrScanner();
+});
+
+cameraSelect?.addEventListener("change", async () => {
+  if (!html5QrScanner) return;
+  const nextId = cameraSelect.value;
+  await stopQrScanner();
+  await startQrScanner(nextId);
+});
+
+qrFileInput?.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  await stopQrScanner();
+  const fileScanner = new Html5Qrcode("qrReader");
+  try {
+    const decodedText = await fileScanner.scanFile(file, true);
+    await submitCheckinToken(decodedText);
+  } catch {
+    showScanResult("danger", "QR Tidak Terbaca", "Gambar tidak berisi QR Code yang valid.", file.name);
+  } finally {
+    try {
+      fileScanner.clear();
+    } catch {
+      // Ignore clear error
+    }
+    qrFileInput.value = "";
+  }
 });
 
 stopScannerBtn?.addEventListener("click", () => {

@@ -273,11 +273,19 @@ button {
   color: var(--text-black);
 }
 
+.couple-section {
+  padding-block: clamp(20px, calc(14px + 1.53vw), 36px);
+}
+
+.couple-section .section-script-title {
+  margin-bottom: clamp(12px, calc(8px + 1.02vw), 24px);
+}
+
 .couple-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 420px));
   justify-content: center;
-  gap: clamp(24px, calc(3px + 5.35vw), 80px);
+  gap: clamp(16px, calc(4px + 3.06vw), 48px);
 }
 
 .couple-card {
@@ -294,17 +302,17 @@ button {
 }
 
 .couple-photo {
-  width: clamp(148px, calc(60.9px + 22.16vw), 380px);
+  width: clamp(128px, calc(56px + 18.34vw), 320px);
   height: auto;
   object-fit: contain;
 }
 
 .couple-name {
-  margin: var(--space-6) 0 var(--space-2);
+  margin: clamp(8px, calc(5px + 0.76vw), 16px) 0 4px;
   font-family: var(--font-script);
-  font-size: clamp(36px, calc(26.6px + 2.39vw), 61px);
+  font-size: clamp(32px, calc(21.1px + 2.77vw), 61px);
   font-weight: 400;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--text-black);
 }
 
@@ -1172,7 +1180,6 @@ button {
   body {
     overflow-x: hidden;
   }
-  .couple-grid,
   .schedule-grid,
   .rsvp-cta-grid,
   .gift-body,

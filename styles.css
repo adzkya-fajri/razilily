@@ -1180,6 +1180,26 @@ button {
   body {
     overflow-x: hidden;
   }
+  .couple-section {
+    padding-block: 16px;
+  }
+  .couple-section .section-script-title {
+    margin-bottom: 12px;
+  }
+  .couple-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .couple-photo {
+    width: 118px;
+  }
+  .couple-name {
+    margin: 6px 0 2px;
+    font-size: 32px;
+  }
+  .couple-parents {
+    font-size: 16px;
+  }
   .schedule-grid,
   .rsvp-cta-grid,
   .gift-body,

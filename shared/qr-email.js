@@ -98,6 +98,21 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+function parseFromAddress(rawFrom, defaultName = "Riza & Lily") {
+  const value = String(rawFrom || "").trim();
+  const match = value.match(/^(.+?)\s*<([^<>]+)>$/);
+  if (match) {
+    return {
+      Name: match[1].replace(/^["']|["']$/g, "").trim() || defaultName,
+      Email: match[2].trim(),
+    };
+  }
+  return {
+    Name: defaultName,
+    Email: value,
+  };
+}
+
 const TOKEN_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 /**
@@ -167,13 +182,13 @@ export function generateQrPngBytes(token, scale = 8, marginModules = 4) {
 }
 
 /**
- * Send QR check-in ticket email via HTTP Email API (Resend or Brevo).
+ * Send QR check-in ticket email via HTTP Email API (Mailjet v3.1 default, or Resend/Brevo).
  * Falls back to console simulation when EMAIL_API_KEY is not configured.
  */
 export async function sendTicketEmail({ env = {}, to, guestName, guestsLabel, token, qrPngBytes }) {
   const apiKey = String(env.EMAIL_API_KEY || "").trim();
-  const provider = String(env.EMAIL_PROVIDER || "resend").trim().toLowerCase();
-  const from = String(env.EMAIL_FROM || "onboarding@resend.dev").trim();
+  const provider = String(env.EMAIL_PROVIDER || "mailjet").trim().toLowerCase();
+  const fromRaw = String(env.EMAIL_FROM || "Riza & Lily <noreply@razilily.wedding>").trim();
 
   if (!apiKey) {
     console.info(
@@ -185,29 +200,59 @@ export async function sendTicketEmail({ env = {}, to, guestName, guestsLabel, to
   const safeName = escapeHtml(guestName);
   const safeGuests = escapeHtml(guestsLabel);
   const safeToken = escapeHtml(token);
-  const subject = "Tiket Check-In Pernikahan Razi & Lily (10.12.2026)";
+  const subject = "E-Ticket & QR Check-in — The Wedding of Riza & Lily";
   const html = `
     <div style="font-family: Georgia, serif; max-width: 520px; margin: 0 auto; padding: 24px; background: #f3f1ed; color: #362214; border: 1px solid #d9d0c3; border-radius: 12px;">
-      <h2 style="margin: 0 0 8px; color: #6b3e22;">The Wedding of Razi &amp; Lily</h2>
+      <h2 style="margin: 0 0 8px; color: #6b3e22;">The Wedding of Riza &amp; Lily</h2>
       <p style="margin: 0 0 16px; font-size: 14px; color: #6c5746;">10 Desember 2026 · Yogyakarta</p>
       <p>Halo <strong>${safeName}</strong>,</p>
       <p>Terima kasih atas konfirmasi kehadiran Anda (<strong>${safeGuests} Orang</strong>). Tunjukkan QR Code di bawah ini kepada panitia saat registrasi di lokasi acara:</p>
       <div style="text-align: center; margin: 24px 0; padding: 16px; background: #ffffff; border-radius: 10px;">
-        <img src="cid:ticket-qr" alt="QR Check-In ${safeToken}" width="220" height="220" style="display: inline-block;" />
-        <p style="margin: 12px 0 0; font-family: monospace; font-size: 14px; color: #6b3e22;">Kode Tiket: <strong>${safeToken}</strong></p>
+        <img src="cid:ticket-qr" alt="QR Code Check-in" width="220" height="220" style="display: inline-block;" />
+        <p style="margin: 12px 0 0; font-family: monospace; font-size: 16px; color: #6b3e22;">Kode Tiket: <strong>${safeToken}</strong></p>
       </div>
       <p style="font-size: 13px; color: #6c5746;">Jika gambar QR tidak tampil, panitia dapat memasukkan kode tiket <strong>${safeToken}</strong> secara manual.</p>
     </div>
   `.trim();
   const text = [
-    `The Wedding of Razi & Lily (10.12.2026)`,
+    `E-Ticket & QR Check-in — The Wedding of Riza & Lily (10.12.2026)`,
     `Halo ${guestName},`,
     `Terima kasih atas konfirmasi kehadiran Anda (${guestsLabel} Orang).`,
-    `Kode Tiket Check-In Anda: ${token}`,
+    `Kode Tiket Check-in Anda: ${token}`,
     `Tunjukkan QR Code terlampir atau kode tiket di atas kepada panitia saat hadir.`,
   ].join("\n\n");
 
   const base64Png = toBase64(qrPngBytes);
+  const parsedFrom = parseFromAddress(fromRaw);
+
+  if (provider === "resend") {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromRaw,
+        to: [to],
+        subject,
+        html,
+        text,
+        attachments: [
+          {
+            filename: "ticket-qr.png",
+            content: base64Png,
+            content_id: "ticket-qr",
+          },
+        ],
+      }),
+    });
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => "");
+      throw new Error(`Resend API error (${res.status}): ${errBody}`);
+    }
+    return { ok: true, provider: "resend" };
+  }
 
   if (provider === "brevo") {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -217,12 +262,12 @@ export async function sendTicketEmail({ env = {}, to, guestName, guestsLabel, to
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        sender: { email: from, name: "Razi & Lily Wedding" },
+        sender: { email: parsedFrom.Email, name: parsedFrom.Name },
         to: [{ email: to, name: guestName }],
         subject,
         htmlContent: html,
         textContent: text,
-        attachment: [{ name: "tiket-qr-rsvp.png", content: base64Png }],
+        attachment: [{ name: "ticket-qr.png", content: base64Png }],
       }),
     });
     if (!res.ok) {
@@ -232,31 +277,44 @@ export async function sendTicketEmail({ env = {}, to, guestName, guestsLabel, to
     return { ok: true, provider: "brevo" };
   }
 
-  // Default: Resend
-  const res = await fetch("https://api.resend.com/emails", {
+  // Default: Sinch Mailjet Send API v3.1
+  const res = await fetch("https://api.mailjet.com/v3.1/send", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Basic ${btoa(apiKey)}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from,
-      to: [to],
-      subject,
-      html,
-      text,
-      attachments: [
+      Messages: [
         {
-          filename: "tiket-qr-rsvp.png",
-          content: base64Png,
-          content_id: "ticket-qr",
+          From: {
+            Email: parsedFrom.Email,
+            Name: parsedFrom.Name,
+          },
+          To: [
+            {
+              Email: to,
+              Name: guestName,
+            },
+          ],
+          Subject: subject,
+          TextPart: text,
+          HTMLPart: html,
+          InlinedAttachments: [
+            {
+              ContentType: "image/png",
+              Filename: "ticket-qr.png",
+              ContentID: "ticket-qr",
+              Base64Content: base64Png,
+            },
+          ],
         },
       ],
     }),
   });
   if (!res.ok) {
     const errBody = await res.text().catch(() => "");
-    throw new Error(`Resend API error (${res.status}): ${errBody}`);
+    throw new Error(`Mailjet API error (${res.status}): ${errBody}`);
   }
-  return { ok: true, provider: "resend" };
+  return { ok: true, provider: "mailjet" };
 }

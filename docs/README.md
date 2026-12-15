@@ -12,7 +12,7 @@ Proyek ini mendukung dua mode runtime:
 
 - **Frontend Undangan**: HTML5, CSS3, Vanilla JavaScript (`index.html`, `styles.css`, `app.js`)
 - **Dashboard Admin (`/admin/`)**: ArchitectUI HTML Free (Handlebars, Bootstrap 5, SCSS, Vite, Chart.js, `html5-qrcode`)
-- **QR & Email Service (`shared/qr-email.js`)**: Pure-JS PNG QR generator (`qrcode-generator` + zlib store) & HTTP Email API (`Resend` / `Brevo` via `fetch()`)
+- **QR & Email Service (`shared/qr-email.js`)**: Pure-JS PNG QR generator (`qrcode-generator` + zlib store) & HTTP Email API (`Mailjet v3.1` default, `Resend`, atau `Brevo` via `fetch()`)
 - **Backend Lokal**: Node.js ESM (`node:http`, `node:sqlite`, `node:crypto` `scrypt`)
 - **Backend Cloudflare**: Cloudflare Workers (`fetch` handler, Web Crypto `PBKDF2-SHA256`), Cloudflare D1, Workers Static Assets
 - **Testing**: `node --test` (`server/tests/api.test.mjs`)
@@ -69,9 +69,9 @@ DB_PATH=./server/data/wedding.db
 ADMIN_USERNAME=razi_lily
 ADMIN_PASSWORD=change-this-password
 
-EMAIL_PROVIDER=resend
+EMAIL_PROVIDER=mailjet
 EMAIL_API_KEY=
-EMAIL_FROM=onboarding@resend.dev
+EMAIL_FROM="Riza & Lily <email@gmail.com>"
 ```
 
 - Jangan pernah meng-commit `.env` atau `.env.cf` (keduanya sudah ada di `.gitignore`).

@@ -1509,8 +1509,8 @@ button {
     font-size: clamp(17px, 2.2dvh, 22px);
   }
   .gift-band {
-    padding-top: clamp(10px, 1.5dvh, 18px);
-    padding-bottom: clamp(28px, 4.5dvh, 48px);
+    padding-top: clamp(6px, 1dvh, 12px);
+    padding-bottom: clamp(32px, 5dvh, 52px);
   }
   .gift-header {
     flex-direction: column-reverse;
@@ -1533,7 +1533,7 @@ button {
     pointer-events: none;
   }
   .gift-body {
-    gap: 8px;
+    gap: 4px;
     position: relative;
     z-index: 3;
   }

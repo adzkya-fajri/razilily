@@ -1203,8 +1203,12 @@ button {
     overflow-x: hidden;
   }
   .hero {
-    height: 540px;
+    height: 520px;
     padding-top: 48px;
+  }
+  .hero-couple {
+    width: 220px;
+    bottom: 56px;
   }
   .hero-subtitle,
   .rokkitt-lg,
@@ -1223,6 +1227,54 @@ button {
   .section {
     padding-left: 16px;
     padding-right: 16px;
+    padding-block: 40px;
+  }
+  .couple-photo {
+    width: 220px;
+  }
+  .couple-parents {
+    font-size: 20px;
+  }
+  .quote-band {
+    min-height: 320px;
+    padding-block: 64px;
+  }
+  .arabic-quote {
+    font-size: 26px;
+  }
+  .quote-translation {
+    font-size: 18px;
+  }
+  .schedule-title {
+    font-size: 24px;
+  }
+  .schedule-time {
+    font-size: 28px;
+  }
+  .btn-pill--lg {
+    min-width: 210px;
+    height: 56px;
+    padding-inline: 24px;
+    font-size: 18px;
+  }
+  .rsvp-dove-img {
+    width: 220px;
+  }
+  .gift-dove {
+    width: 140px;
+    margin-bottom: -12px;
+  }
+  .gift-message {
+    font-size: 20px;
+    text-align: center;
+  }
+  .envelope-btn {
+    width: 240px;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .closing-dove {
+    width: 64px;
   }
   .gallery-stack {
     max-width: 340px;

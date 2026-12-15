@@ -1339,6 +1339,48 @@ button {
   width: min(100%, clamp(235px, calc(155px + 20.5vw), 460px));
 }
 
+.subpage-card--rsvp {
+  padding: clamp(28px, 4.5dvh, 72px) clamp(16px, 4vw, 64px) clamp(16px, 2.5dvh, 32px);
+}
+
+.subpage-card--rsvp .rsvp-figma-title {
+  margin-bottom: clamp(8px, 1.5dvh, 18px);
+}
+
+.subpage-card--rsvp .rsvp-form {
+  gap: clamp(6px, 1.1dvh, 12px);
+}
+
+.subpage-card--rsvp .form-group {
+  gap: clamp(2px, 0.4dvh, 5px);
+}
+
+.subpage-card--rsvp .form-label {
+  font-size: clamp(14px, 1.9dvh, 18px);
+}
+
+.subpage-card--rsvp .form-control--figma {
+  height: clamp(34px, 4.4dvh, 42px);
+  font-size: clamp(14px, 1.8dvh, 17px);
+  padding: 4px 12px;
+}
+
+.subpage-card--rsvp .form-control--textarea {
+  height: auto;
+  min-height: clamp(50px, 6.8dvh, 72px);
+  padding-block: 6px;
+}
+
+.subpage-card--rsvp .btn-pill--md {
+  min-width: clamp(160px, 28vw, 220px);
+  height: clamp(38px, 4.8dvh, 48px);
+  font-size: clamp(16px, 2dvh, 19px);
+}
+
+.subpage-card--rsvp .subpage-footer-action {
+  margin-top: clamp(8px, 1.4dvh, 18px);
+}
+
 .subpage-couple-tag {
   margin: 0 0 4px;
   text-align: center;

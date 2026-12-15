@@ -1452,10 +1452,10 @@ button {
   }
   .gallery-item {
     height: clamp(110px, 20.5dvh, 190px);
-    box-shadow: none;
+    box-shadow: var(--shadow-card);
   }
   .gallery-item img {
-    object-fit: contain;
+    object-fit: cover;
   }
 
   /* Screen 5: Schedule (Ceremony & Reception) = 100dvh */

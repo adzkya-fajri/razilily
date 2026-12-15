@@ -31,6 +31,8 @@ const MIME_TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
   ".woff": "font/woff",
@@ -105,7 +107,11 @@ function serveStaticFile(res, rootDir, relPath) {
     return false;
   }
   const ext = path.extname(resolved).toLowerCase();
-  res.writeHead(200, { "Content-Type": MIME_TYPES[ext] || "application/octet-stream" });
+  const headers = { "Content-Type": MIME_TYPES[ext] || "application/octet-stream" };
+  if (relPath.replace(/^\/+/, "").startsWith("assets/")) {
+    headers["Cache-Control"] = "public, max-age=604800";
+  }
+  res.writeHead(200, headers);
   fs.createReadStream(resolved).pipe(res);
   return true;
 }

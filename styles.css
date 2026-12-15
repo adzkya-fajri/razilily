@@ -191,7 +191,7 @@ button {
   z-index: 3;
   overflow: visible;
   padding-block: clamp(48px, calc(33px + 3.82vw), 88px);
-  background: transparent url("./assets/parchment-band.png") center / 100% 100% no-repeat;
+  background: transparent url("./assets/parchment-band.webp") center / 100% 100% no-repeat;
 }
 
 .date-band {

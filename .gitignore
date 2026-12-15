@@ -7,6 +7,7 @@ server/data/*.db-shm
 server/data/*.db-wal
 architectui-html-theme-free/node_modules
 dist-cf
+assets-raw
 .cloudflare
 node_modules
 

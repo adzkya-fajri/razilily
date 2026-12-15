@@ -441,11 +441,11 @@ button {
 }
 
 .schedule-band::before {
-  top: clamp(-20px, calc(28px - 0.8vw), 100px);
+  top: clamp(-20px, calc(20px - 0.8vw), 100px);
 }
 
 .schedule-band::after {
-  bottom: clamp(-20px, calc(28px - 0.8vw), 100px);
+  bottom: clamp(-20px, calc(15px - 0.8vw), 100px);
   transform: scaleY(-1);
 }
 

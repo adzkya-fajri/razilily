@@ -21,7 +21,6 @@ const nextPageBtn = document.getElementById("nextPageBtn");
 const startScannerBtn = document.getElementById("startScannerBtn");
 const stopScannerBtn = document.getElementById("stopScannerBtn");
 const cameraSelect = document.getElementById("cameraSelect");
-const qrFileInput = document.getElementById("qrFileInput");
 const manualCheckinForm = document.getElementById("manualCheckinForm");
 const manualTicketInput = document.getElementById("manualTicketInput");
 const scanResultCard = document.getElementById("scanResultCard");
@@ -374,7 +373,7 @@ async function startQrScanner(explicitCameraId = null) {
     showScanResult(
       "danger",
       "Kamera Tidak Tersedia",
-      "Akses kamera membutuhkan HTTPS (buka lewat domain .workers.dev atau localhost), atau gunakan Scan Gambar QR / input kode manual.",
+      "Akses kamera membutuhkan HTTPS (buka lewat domain .workers.dev atau localhost), atau gunakan input kode manual.",
       "",
     );
     return;
@@ -418,7 +417,7 @@ async function startQrScanner(explicitCameraId = null) {
       const msg =
         err?.name === "NotAllowedError"
           ? "Izin kamera ditolak oleh browser. Aktifkan izin kamera di pengaturan browser lalu coba lagi."
-          : err?.message || "Gagal membuka kamera. Gunakan Scan Gambar QR atau input kode manual.";
+          : err?.message || "Gagal membuka kamera. Gunakan input kode manual.";
       showScanResult("danger", "Kamera Gagal Dibuka", msg, "");
       return;
     }
@@ -528,26 +527,6 @@ cameraSelect?.addEventListener("change", async () => {
   const nextId = cameraSelect.value;
   await stopQrScanner();
   await startQrScanner(nextId);
-});
-
-qrFileInput?.addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  await stopQrScanner();
-  const fileScanner = new Html5Qrcode("qrReader");
-  try {
-    const decodedText = await fileScanner.scanFile(file, true);
-    await submitCheckinToken(decodedText);
-  } catch {
-    showScanResult("danger", "QR Tidak Terbaca", "Gambar tidak berisi QR Code yang valid.", file.name);
-  } finally {
-    try {
-      fileScanner.clear();
-    } catch {
-      // Ignore clear error
-    }
-    qrFileInput.value = "";
-  }
 });
 
 stopScannerBtn?.addEventListener("click", () => {

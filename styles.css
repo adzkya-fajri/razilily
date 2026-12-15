@@ -220,7 +220,12 @@ button {
 
 .floral-corner--tl {
   left: -12px;
-  bottom: clamp(-68px, calc(-28px - 2.8vw), -42px);
+  bottom: clamp(-103px, calc(-63px - 2.8vw), -77px);
+  z-index: 5;
+}
+
+.couple-section {
+  z-index: 4;
 }
 
 /* =========================================================
@@ -407,6 +412,27 @@ button {
    ========================================================= */
 .schedule-band {
   padding-block: clamp(56px, calc(35px + 5.35vw), 112px);
+}
+
+.schedule-band::before,
+.schedule-band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: clamp(56px, calc(38px + 3.5vw), 88px);
+  background: url("./assets/schedule-floral-edge.webp") center bottom / auto 100% repeat-x;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.schedule-band::before {
+  top: clamp(-14px, calc(-6px - 0.6vw), -8px);
+}
+
+.schedule-band::after {
+  bottom: clamp(-14px, calc(-6px - 0.6vw), -8px);
+  transform: scaleY(-1);
 }
 
 .lace-border {
@@ -1394,24 +1420,26 @@ button {
     min-height: 100dvh;
     display: flex;
     align-items: center;
-    padding-block: 20px;
+    padding-block: 10px;
   }
   .couple-section .section-script-title {
-    margin-bottom: clamp(10px, 2dvh, 20px);
+    font-size: clamp(30px, 4.5dvh, 42px);
+    margin-bottom: clamp(6px, 1.2dvh, 12px);
   }
   .couple-grid {
     grid-template-columns: 1fr;
-    gap: clamp(14px, 2.4dvh, 24px);
+    gap: clamp(10px, 1.6dvh, 16px);
   }
   .couple-photo {
-    width: clamp(110px, 16dvh, 165px);
+    width: clamp(92px, 13.5dvh, 135px);
   }
   .couple-name {
-    margin: 6px 0 2px;
-    font-size: clamp(30px, 4.2dvh, 40px);
+    margin: 4px 0 2px;
+    font-size: clamp(26px, 3.6dvh, 34px);
   }
   .couple-parents {
-    font-size: clamp(16px, 2.2dvh, 20px);
+    font-size: clamp(14px, 1.9dvh, 18px);
+    line-height: 1.25;
   }
 
   /* Screen 3: Doa / Quote Band = 100dvh */
@@ -1488,35 +1516,41 @@ button {
     font-size: clamp(15px, 2dvh, 18px);
   }
 
-  /* Screen 6: RSVP CTA + Wedding Gift + Footer = ~100dvh combined */
+  /* Screen 6: RSVP CTA + Wedding Gift = 100dvh combined (Footer sits below) */
   .rsvp-cta-section {
-    padding-block: clamp(14px, 2dvh, 24px);
+    min-height: 36dvh;
+    display: flex;
+    align-items: center;
+    padding-block: clamp(12px, 2dvh, 22px);
   }
   .rsvp-cta-grid,
   .gift-body,
   .form-row {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 8px;
   }
   .rsvp-dove-img {
-    width: clamp(115px, 16dvh, 165px);
+    width: clamp(105px, 14.5dvh, 145px);
   }
   .rsvp-cta-copy {
     align-items: center;
     text-align: center;
-    gap: 10px;
+    gap: 8px;
   }
   .rsvp-cta-text {
-    font-size: clamp(17px, 2.3dvh, 22px);
+    font-size: clamp(16px, 2.2dvh, 20px);
   }
   .btn-pill--lg {
-    min-width: 168px;
-    height: clamp(44px, 5.8dvh, 56px);
-    font-size: clamp(17px, 2.2dvh, 22px);
+    min-width: 158px;
+    height: clamp(40px, 5.2dvh, 50px);
+    font-size: clamp(16px, 2.1dvh, 19px);
   }
   .gift-band {
-    padding-top: clamp(6px, 1dvh, 12px);
-    padding-bottom: clamp(32px, 5dvh, 52px);
+    min-height: 64dvh;
+    display: flex;
+    align-items: center;
+    padding-top: clamp(14px, 2.2dvh, 24px);
+    padding-bottom: clamp(28px, 4.5dvh, 48px);
   }
   .gift-header {
     flex-direction: column-reverse;
@@ -1527,36 +1561,37 @@ button {
   .gift-title {
     position: relative;
     z-index: 3;
-    margin-bottom: -18px;
-    font-size: clamp(32px, 4.4dvh, 42px);
+    margin-bottom: -16px;
+    font-size: clamp(30px, 4.2dvh, 40px);
   }
   .gift-dove {
-    width: clamp(115px, 16dvh, 160px);
+    width: clamp(105px, 15dvh, 145px);
     margin-top: 0;
-    margin-bottom: clamp(-80px, -10dvh, -62px);
+    margin-bottom: clamp(-74px, -9.2dvh, -56px);
     position: relative;
     z-index: 2;
     pointer-events: none;
   }
   .gift-body {
-    gap: 4px;
+    gap: 6px;
     position: relative;
     z-index: 3;
   }
   .gift-message {
-    font-size: clamp(15px, 2.1dvh, 19px);
+    font-size: clamp(14px, 2dvh, 18px);
+    line-height: 1.35;
     text-align: center;
   }
   .envelope-btn {
     order: -1;
     margin-inline: auto;
-    width: clamp(135px, 19dvh, 175px);
+    width: clamp(125px, 17dvh, 160px);
     position: relative;
     z-index: 3;
   }
   .closing-section {
     margin-top: 0;
-    padding-block: clamp(10px, 1.8dvh, 18px) clamp(14px, 2.4dvh, 24px);
+    padding-block: clamp(20px, 4dvh, 36px);
   }
   .closing-text {
     font-size: clamp(16px, 2.2dvh, 20px);

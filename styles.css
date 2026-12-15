@@ -411,7 +411,21 @@ button {
    6. SCHEDULE & LOCATION BAND
    ========================================================= */
 .schedule-band {
+  background: none;
   padding-block: clamp(56px, calc(35px + 5.35vw), 112px);
+}
+
+.schedule-parchment-layer {
+  position: absolute;
+  inset: 0;
+  background: transparent url("./assets/parchment-band.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.schedule-band .schedule-grid {
+  position: relative;
+  z-index: 2;
 }
 
 .schedule-band::before,
@@ -423,7 +437,7 @@ button {
   height: clamp(44px, calc(30px + 2.8vw), 64px);
   background: url("./assets/schedule-floral-edge.webp") center bottom / auto 100% repeat-x;
   pointer-events: none;
-  z-index: -1;
+  z-index: 0;
 }
 
 .schedule-band::before {

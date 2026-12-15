@@ -1197,8 +1197,8 @@ button {
   }
 }
 
-/* Mobile (iPhone 393px) layout matching Figma iphone frames */
-@media (max-width: 576px) {
+/* Mobile (iPhone & half-screen <= 768px) layout matching Figma iphone frames */
+@media (max-width: 768px) {
   body {
     overflow-x: hidden;
   }

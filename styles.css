@@ -1368,8 +1368,13 @@ button {
     background: linear-gradient(90deg, #d7cec9 0%, #c8c7c2 50%, #d7cec9 100%);
   }
   .hero-bg {
+    top: auto;
+    bottom: 0;
+    height: auto;
     object-fit: contain;
     object-position: center bottom;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 24%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 24%);
   }
   .hero-couple {
     width: clamp(180px, 50vw, 260px);

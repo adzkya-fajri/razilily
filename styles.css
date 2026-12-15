@@ -1196,3 +1196,53 @@ button {
     height: 360px;
   }
 }
+
+/* Mobile (iPhone 393px) layout matching Figma iphone frames */
+@media (max-width: 576px) {
+  body {
+    overflow-x: hidden;
+  }
+  .hero {
+    height: 540px;
+    padding-top: 48px;
+  }
+  .hero-subtitle,
+  .rokkitt-lg,
+  .rsvp-cta-text,
+  .closing-text {
+    font-size: 22px;
+    line-height: 1.4;
+  }
+  .hero-title,
+  .script-heading,
+  .section-script-title,
+  .couple-name,
+  .closing-names {
+    font-size: 40px;
+  }
+  .section {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .gallery-item {
+    height: 240px;
+  }
+  .gift-stage,
+  .rsvp-stage {
+    padding: 24px 16px;
+    width: calc(100vw - 24px);
+    max-width: 393px;
+  }
+  .gift-tabs {
+    gap: 12px;
+  }
+  .form-control--figma {
+    height: 48px;
+    font-size: 15px;
+  }
+  .btn-pill--md {
+    min-width: 160px;
+    height: 48px;
+    font-size: 16px;
+  }
+}

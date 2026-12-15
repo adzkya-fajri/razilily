@@ -1365,9 +1365,11 @@ button {
   .hero {
     height: 76dvh;
     padding-top: 11dvh;
+    background: linear-gradient(90deg, #d7cec9 0%, #c8c7c2 50%, #d7cec9 100%);
   }
   .hero-bg {
-    object-position: center 75%;
+    object-fit: contain;
+    object-position: center bottom;
   }
   .hero-couple {
     width: clamp(180px, 50vw, 260px);
@@ -1445,6 +1447,10 @@ button {
   }
   .gallery-item {
     height: clamp(110px, 20.5dvh, 190px);
+    box-shadow: none;
+  }
+  .gallery-item img {
+    object-fit: contain;
   }
 
   /* Screen 5: Schedule (Ceremony & Reception) = 100dvh */

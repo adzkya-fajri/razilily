@@ -246,6 +246,7 @@
     const gsap = window.gsap;
     if (window.ScrollTrigger) {
       gsap.registerPlugin(window.ScrollTrigger);
+      window.ScrollTrigger.config({ ignoreMobileResize: true });
     }
 
     function revealOnScroll(triggerSelector, targetSelector, vars = {}) {

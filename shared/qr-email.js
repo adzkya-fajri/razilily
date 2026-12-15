@@ -116,7 +116,7 @@ function parseFromAddress(rawFrom, defaultName = "Riza & Lily") {
 const TOKEN_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 /**
- * Generate a short, cryptographically random opaque check-in token (`RL-XXXXXX`).
+ * Generate a random opaque check-in token (`RL-XXXXXX`).
  */
 export function generateCheckinToken() {
   const bytes = new Uint8Array(6);
@@ -182,17 +182,16 @@ export function generateQrPngBytes(token, scale = 8, marginModules = 4) {
 }
 
 /**
- * Send QR check-in ticket email via HTTP Email API (Mailjet v3.1 default, or Resend/Brevo).
+ * Send QR check-in ticket email via Sinch Mailjet Send API v3.1.
  * Falls back to console simulation when EMAIL_API_KEY is not configured.
  */
 export async function sendTicketEmail({ env = {}, to, guestName, guestsLabel, token, qrPngBytes }) {
   const apiKey = String(env.EMAIL_API_KEY || "").trim();
-  const provider = String(env.EMAIL_PROVIDER || "mailjet").trim().toLowerCase();
   const fromRaw = String(env.EMAIL_FROM || "Riza & Lily <noreply@razilily.wedding>").trim();
 
   if (!apiKey) {
     console.info(
-      `[email-dev] Simulated QR ticket email (${provider}) to=${to} guest="${guestName}" token=${token} pngBytes=${qrPngBytes.length}`,
+      `[email-dev] Simulated QR ticket email (mailjet) to=${to} guest="${guestName}" token=${token} pngBytes=${qrPngBytes.length}`,
     );
     return { ok: true, simulated: true };
   }
@@ -225,59 +224,6 @@ export async function sendTicketEmail({ env = {}, to, guestName, guestsLabel, to
   const base64Png = toBase64(qrPngBytes);
   const parsedFrom = parseFromAddress(fromRaw);
 
-  if (provider === "resend") {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: fromRaw,
-        to: [to],
-        subject,
-        html,
-        text,
-        attachments: [
-          {
-            filename: "ticket-qr.png",
-            content: base64Png,
-            content_id: "ticket-qr",
-          },
-        ],
-      }),
-    });
-    if (!res.ok) {
-      const errBody = await res.text().catch(() => "");
-      throw new Error(`Resend API error (${res.status}): ${errBody}`);
-    }
-    return { ok: true, provider: "resend" };
-  }
-
-  if (provider === "brevo") {
-    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: {
-        "api-key": apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        sender: { email: parsedFrom.Email, name: parsedFrom.Name },
-        to: [{ email: to, name: guestName }],
-        subject,
-        htmlContent: html,
-        textContent: text,
-        attachment: [{ name: "ticket-qr.png", content: base64Png }],
-      }),
-    });
-    if (!res.ok) {
-      const errBody = await res.text().catch(() => "");
-      throw new Error(`Brevo API error (${res.status}): ${errBody}`);
-    }
-    return { ok: true, provider: "brevo" };
-  }
-
-  // Default: Sinch Mailjet Send API v3.1
   const res = await fetch("https://api.mailjet.com/v3.1/send", {
     method: "POST",
     headers: {

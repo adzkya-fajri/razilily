@@ -249,4 +249,15 @@ describe("Wedding RSVP API, QR Check-in & Admin Auth", () => {
     });
     assert.equal(delRes.status, 200);
   });
+
+  it("Public wedding pages include GSAP and ScrollTrigger CDN scripts before app.js", async () => {
+    for (const p of ["/", "/gift.html", "/rsvp.html"]) {
+      const res = await fetch(`${baseUrl}${p}`);
+      assert.equal(res.status, 200);
+      const html = await res.text();
+      assert.match(html, /gsap@3\.12\.7\/dist\/gsap\.min\.js/);
+      assert.match(html, /gsap@3\.12\.7\/dist\/ScrollTrigger\.min\.js/);
+      assert.match(html, /\.\/app\.js/);
+    }
+  });
 });

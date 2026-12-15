@@ -1224,8 +1224,18 @@ button {
     padding-left: 16px;
     padding-right: 16px;
   }
+  .gallery-stack {
+    max-width: 340px;
+    margin: 0 auto;
+    gap: 12px;
+  }
+  .gallery-row--1-2,
+  .gallery-row--2-1 {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
   .gallery-item {
-    height: 240px;
+    height: 170px;
   }
   .gift-stage,
   .rsvp-stage {

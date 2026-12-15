@@ -1333,6 +1333,10 @@ button {
 
 /* Responsive structural breakpoints (sizes/positions scale fluidly via clamp above) */
 @media (max-width: 900px) {
+  .parchment-band {
+    background-size: cover;
+    background-position: center;
+  }
   .rsvp-dove-side {
     display: none;
   }

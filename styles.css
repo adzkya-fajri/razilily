@@ -420,18 +420,18 @@ button {
   position: absolute;
   left: 0;
   width: 100%;
-  height: clamp(32px, calc(22px + 2vw), 48px);
+  height: clamp(44px, calc(30px + 2.8vw), 64px);
   background: url("./assets/schedule-floral-edge.webp") center bottom / auto 100% repeat-x;
   pointer-events: none;
   z-index: -1;
 }
 
 .schedule-band::before {
-  top: clamp(-8px, calc(-3px - 0.3vw), -4px);
+  top: clamp(-20px, calc(-10px - 0.8vw), -12px);
 }
 
 .schedule-band::after {
-  bottom: clamp(-8px, calc(-3px - 0.3vw), -4px);
+  bottom: clamp(-20px, calc(-10px - 0.8vw), -12px);
   transform: scaleY(-1);
 }
 

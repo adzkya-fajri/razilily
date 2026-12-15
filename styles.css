@@ -624,7 +624,7 @@ button {
   left: 50%;
   transform: translate(-50%, -50%) rotate(-10deg);
   font-family: var(--font-serif);
-  font-size: clamp(16px, calc(10.7px + 1.34vw), 30px);
+  font-size: clamp(14px, calc(10.6px + 0.86vw), 23px);
   font-weight: 500;
   color: var(--text-primary);
   pointer-events: none;

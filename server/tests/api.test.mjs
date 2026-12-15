@@ -86,7 +86,7 @@ describe("Wedding RSVP API, QR Check-in & Admin Auth", () => {
 
     const row1 = db.prepare("SELECT email, checkin_token FROM rsvps WHERE id = ?").get(d1.id);
     assert.equal(row1.email, "ami.gustal@example.com");
-    assert.match(row1.checkin_token, /^rsvp_[0-9a-f]{20}$/);
+    assert.match(row1.checkin_token, /^RL-[2-9A-HJ-NP-Z]{6}$/);
 
     const res2 = await fetch(`${baseUrl}/api/rsvp`, {
       method: "POST",

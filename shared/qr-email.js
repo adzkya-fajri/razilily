@@ -98,14 +98,19 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+const TOKEN_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
 /**
- * Generate a cryptographically random opaque check-in token (`rsvp_<20 hex>`).
+ * Generate a short, cryptographically random opaque check-in token (`RL-XXXXXX`).
  */
 export function generateCheckinToken() {
-  const bytes = new Uint8Array(10);
+  const bytes = new Uint8Array(6);
   crypto.getRandomValues(bytes);
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  return `rsvp_${hex}`;
+  let code = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    code += TOKEN_ALPHABET[bytes[i] % TOKEN_ALPHABET.length];
+  }
+  return `RL-${code}`;
 }
 
 /**

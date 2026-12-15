@@ -51,6 +51,15 @@ body {
   line-height: 1.1;
 }
 
+.app-header__logo .wedding-brand-script {
+  white-space: nowrap;
+  font-size: 1.75rem;
+}
+
+.app-sidebar .app-header__logo .wedding-brand-script {
+  display: none;
+}
+
 .app-page-title {
   background: rgba(244, 236, 220, 0.85) !important;
   border-bottom: 1px solid rgba(107, 62, 34, 0.15);

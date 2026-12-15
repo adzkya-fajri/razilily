@@ -36,6 +36,10 @@ Seluruh logika interaktif undangan dibungkus dalam IIFE (`(() => { ... })()`) de
    - Jika server membalas sukses (`res.ok`), form disembunyikan dan `#rsvpSuccessCard` ditampilkan beserta pesan konfirmasi pengiriman tiket QR ke email (QR tidak dirender di halaman web).
 4. **Gallery Lightbox**:
    - Tombol dengan `[data-lightbox]` membuka `#lightboxModal` dengan gambar yang diklik.
+5. **Animasi Scroll & Transisi (`initAnimations` via GSAP 3.12.7 + ScrollTrigger CDN)**:
+   - `index.html`, `gift.html`, dan `rsvp.html` memuat `gsap.min.js` dan `ScrollTrigger.min.js` (`defer`) sebelum `app.js`.
+   - Menggunakan prinsip *progressive enhancement*: elemen tidak disembunyikan di CSS; `initAnimations()` hanya berjalan bila `window.gsap` tersedia dan `prefers-reduced-motion: reduce` tidak aktif (diperkuat guard CSS `@media (prefers-reduced-motion: reduce)` di `styles.css`).
+   - Memicu animasi satu kali (`once: true`, `clearProps: "transform,opacity"`) untuk Hero, Date & Location, Couple, Quote/Doa, Gallery, Schedule, RSVP CTA, Wedding Gift, Footer, sub-halaman Gift/RSVP, serta transisi halus saat membuka lightbox, mengganti tab Gift, dan menampilkan kartu sukses RSVP.
 
 ---
 

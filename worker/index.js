@@ -232,7 +232,8 @@ export default {
               `SELECT
                  substr(created_at, 1, 10) AS day,
                  COUNT(CASE WHEN attendance = 'Hadir' THEN 1 END) AS hadir,
-                 COUNT(CASE WHEN attendance = 'Tidak Hadir' THEN 1 END) AS tidakHadir
+                 COUNT(CASE WHEN attendance = 'Tidak Hadir' THEN 1 END) AS tidakHadir,
+                 COUNT(CASE WHEN attendance = 'Hadir' AND checked_in = 0 THEN 1 END) AS belumHadir
                FROM rsvps
                WHERE status = 'active'
                GROUP BY substr(created_at, 1, 10)

@@ -70,6 +70,7 @@ function renderCharts(stats) {
   const labels = (stats.dailyCounts || []).map((d) => d.day);
   const hadirData = (stats.dailyCounts || []).map((d) => d.hadir);
   const tidakData = (stats.dailyCounts || []).map((d) => d.tidakHadir);
+  const belumHadirData = (stats.dailyCounts || []).map((d) => d.belumHadir ?? 0);
 
   if (trendChart) trendChart.destroy();
   trendChart = new Chart(trendCanvas, {
@@ -81,6 +82,12 @@ function renderCharts(stats) {
           label: "Hadir",
           data: labels.length ? hadirData : [0],
           backgroundColor: "#6b3e22",
+          borderRadius: 6,
+        },
+        {
+          label: "Belum Hadir",
+          data: labels.length ? belumHadirData : [0],
+          backgroundColor: "#6c757d",
           borderRadius: 6,
         },
         {

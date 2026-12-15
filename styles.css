@@ -1252,16 +1252,16 @@ button {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: clamp(110px, calc(45px + 7.5vw), 195px);
+  width: clamp(68px, calc(21px + 12.1vw), 195px);
   pointer-events: none;
 }
 
 .subpage-dove-side--left {
-  left: clamp(16px, 3vw, 44px);
+  left: clamp(-14px, calc(-28px + 4.9vw), 38px);
 }
 
 .subpage-dove-side--right {
-  right: clamp(16px, 3vw, 44px);
+  right: clamp(-14px, calc(-28px + 4.9vw), 38px);
   transform: translateY(-50%) scaleX(-1);
 }
 
@@ -1284,7 +1284,7 @@ button {
 }
 
 .subpage-rsvp-stage {
-  width: min(100%, 460px);
+  width: min(100%, clamp(235px, calc(155px + 20.5vw), 460px));
 }
 
 .subpage-couple-tag {
@@ -1333,8 +1333,7 @@ button {
 
 /* Responsive structural breakpoints (sizes/positions scale fluidly via clamp above) */
 @media (max-width: 900px) {
-  .rsvp-dove-side,
-  .subpage-dove-side {
+  .rsvp-dove-side {
     display: none;
   }
 }

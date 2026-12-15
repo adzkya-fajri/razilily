@@ -1509,7 +1509,8 @@ button {
     font-size: clamp(17px, 2.2dvh, 22px);
   }
   .gift-band {
-    padding-block: clamp(20px, 3dvh, 36px);
+    padding-top: clamp(10px, 1.5dvh, 18px);
+    padding-bottom: clamp(28px, 4.5dvh, 48px);
   }
   .gift-header {
     flex-direction: column-reverse;
@@ -1526,13 +1527,13 @@ button {
   .gift-dove {
     width: clamp(115px, 16dvh, 160px);
     margin-top: 0;
-    margin-bottom: clamp(-36px, -4.5dvh, -24px);
+    margin-bottom: clamp(-46px, -5.5dvh, -32px);
     position: relative;
     z-index: 2;
     pointer-events: none;
   }
   .gift-body {
-    gap: 12px;
+    gap: 8px;
     position: relative;
     z-index: 3;
   }

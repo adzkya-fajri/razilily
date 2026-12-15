@@ -97,6 +97,7 @@ Karena runtime Cloudflare Workers tidak memiliki `node:http`, `node:fs`, maupun 
 | File | Tanggung Jawab | Perbedaan dari Server Node.js |
 | :--- | :--- | :--- |
 | `worker/index.js` | Entrypoint `fetch(request, env)` | Memakai `await env.DB.prepare(...).bind(...).first/all/run()` (async D1) sebagai pengganti `node:sqlite` sinkron. IP tamu dibaca dari header `cf-connecting-ip`. Request non-API diteruskan ke `env.ASSETS.fetch(request)`. |
+| `functions/[[path]].js` | Adapter Cloudflare Pages | Catch-all Pages Function (`onRequest`) yang meneruskan seluruh request (API & static assets `dist-cf/`) ke `worker/index.js` sehingga dapat di-host di `*.pages.dev`. |
 | `worker/auth.js` | Auth Web Crypto | Menggunakan `crypto.subtle` **PBKDF2-SHA256** (`100.000` iterasi, format `pbkdf2:<salt>:<hash>`) yang didukung native oleh Workers tanpa flag `nodejs_compat`. Sinkronisasi `ADMIN_USERNAME`/`ADMIN_PASSWORD` dijalankan pada saat `POST /api/admin/login` lewat `ensureAdminUser(db, env)`. Cookie menambahkan flag `; Secure` saat `https:`. |
 | `worker/schema.sql` | Skema D1 | Identik dengan `server/db/schema.sql`, tanpa `PRAGMA journal_mode = WAL;` karena D1 mengelola journaling secara otomatis. |
 | `scripts/build-cf-assets.mjs` | Builder aset publik | Menyalin hanya file publik (`index.html`, `styles.css`, `app.js`, `assets/`, dan hasil build `/admin/`) ke `dist-cf/` agar file sensitif (`server/`, `.env`, `wedding.db`) tidak pernah ikut terunggah sebagai aset statis. |

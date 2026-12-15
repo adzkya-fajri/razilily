@@ -260,4 +260,38 @@ describe("Wedding RSVP API, QR Check-in & Admin Auth", () => {
       assert.match(html, /\.\/app\.js/);
     }
   });
+
+  it("Cloudflare Pages adapter functions/[[path]].js delegates /api/health and assets", async () => {
+    const { onRequest } = await import("../../functions/[[path]].js");
+    const apiRes = await onRequest({
+      request: new Request("https://razilily.pages.dev/api/health"),
+      env: {
+        DB: {
+          prepare() {
+            return { async first() { return { ok: 1 }; } };
+          },
+        },
+        ASSETS: {
+          async fetch() { return new Response("asset-ok"); },
+        },
+      },
+      waitUntil() {},
+    });
+    assert.equal(apiRes.status, 200);
+    const body = await apiRes.json();
+    assert.equal(body.ok, true);
+
+    const staticRes = await onRequest({
+      request: new Request("https://razilily.pages.dev/"),
+      env: {
+        DB: {},
+        ASSETS: {
+          async fetch(req) { return new Response(`asset:${new URL(req.url).pathname}`); },
+        },
+      },
+      waitUntil() {},
+    });
+    assert.equal(staticRes.status, 200);
+    assert.equal(await staticRes.text(), "asset:/");
+  });
 });

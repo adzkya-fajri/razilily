@@ -47,6 +47,8 @@ thewedding01/
 │   ├── index.js                # Entrypoint Worker (API + env.ASSETS)
 │   ├── auth.js                 # Auth Web Crypto (PBKDF2-SHA256) & session D1
 │   └── schema.sql              # Skema tabel untuk Cloudflare D1
+├── functions/                  # Adapter Cloudflare Pages Functions (`*.pages.dev`)
+│   └── [[path]].js             # Catch-all handler yang meneruskan ke worker/index.js
 ├── scripts/
 │   └── build-cf-assets.mjs     # Menyalin aset publik + /admin/ ke dist-cf/
 ├── docs/
@@ -129,6 +131,12 @@ npm run dev:cf
    - **Build command**: `npm run build:cf && npx cf build`
    - **Deploy command**: `npx cf deploy --prebuilt`
    - Tambahkan secret `ADMIN_USERNAME` dan `ADMIN_PASSWORD` di **Settings → Variables and secrets**.
+
+3. **Alternatif Cloudflare Pages (`*.pages.dev` untuk menghindari blokir ISP `*.workers.dev`)**:
+   - Adapter [`functions/[[path]].js`](../functions/%5B%5Bpath%5D%5D.js) meneruskan seluruh request Pages ke `worker/index.js`.
+   - **Build command**: `npm run build:cf`
+   - **Build output directory**: `dist-cf`
+   - Hubungkan D1 binding `DB` ke `thewedding01-db` dan set secret `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM`.
 
 ---
 

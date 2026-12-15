@@ -1,5 +1,5 @@
 import Chart from "chart.js/auto";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 
 const loginGate = document.getElementById("loginGate");
 const dashboardContent = document.getElementById("dashboardContent");
@@ -380,10 +380,10 @@ async function startQrScanner(explicitCameraId = null) {
   }
 
   const scanConfig = {
-    fps: 10,
-    qrbox: (viewfinderWidth, viewfinderHeight) => {
-      const side = Math.max(140, Math.min(240, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.72)));
-      return { width: side, height: side };
+    fps: 15,
+    videoConstraints: {
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
     },
   };
 
@@ -400,7 +400,11 @@ async function startQrScanner(explicitCameraId = null) {
     isProcessingScan = false;
   };
 
-  html5QrScanner = new Html5Qrcode("qrReader");
+  html5QrScanner = new Html5Qrcode("qrReader", {
+    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+    experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+    verbose: false,
+  });
   const target = explicitCameraId || { facingMode: "environment" };
 
   try {

@@ -1533,7 +1533,7 @@ button {
   .gift-dove {
     width: clamp(115px, 16dvh, 160px);
     margin-top: 0;
-    margin-bottom: clamp(-46px, -5.5dvh, -32px);
+    margin-bottom: clamp(-68px, -8.5dvh, -52px);
     position: relative;
     z-index: 2;
     pointer-events: none;

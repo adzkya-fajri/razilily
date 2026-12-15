@@ -1,5 +1,5 @@
 import Chart from "chart.js/auto";
-import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import jsQR from "jsqr";
 
 const loginGate = document.getElementById("loginGate");
 const dashboardContent = document.getElementById("dashboardContent");
@@ -33,7 +33,10 @@ let currentPage = 1;
 let totalPages = 1;
 let trendChart = null;
 let ratioChart = null;
-let html5QrScanner = null;
+let mediaStream = null;
+let scanVideoEl = null;
+let scanCanvasEl = null;
+let scanRafId = null;
 let isScannerPaused = false;
 let isProcessingScan = false;
 
@@ -359,22 +362,64 @@ async function submitCheckinToken(token) {
 }
 
 async function stopQrScanner() {
-  if (!html5QrScanner) return;
-  try {
-    await html5QrScanner.stop();
-    await html5QrScanner.clear();
-  } catch {
-    // Ignore stop errors when scanner is already stopped
+  if (scanRafId) {
+    cancelAnimationFrame(scanRafId);
+    scanRafId = null;
   }
-  html5QrScanner = null;
+  if (mediaStream) {
+    for (const track of mediaStream.getTracks()) {
+      track.stop();
+    }
+    mediaStream = null;
+  }
+  scanVideoEl = null;
+  scanCanvasEl = null;
   isScannerPaused = false;
+  isProcessingScan = false;
+
+  const qrReader = document.getElementById("qrReader");
+  if (qrReader) {
+    qrReader.innerHTML =
+      'Klik <strong>Start Kamera</strong> untuk memindai tiket QR tamu, atau masukkan kode tiket di bawah.';
+  }
   startScannerBtn?.classList.remove("d-none");
   stopScannerBtn?.classList.add("d-none");
   resumeScannerBtn?.classList.add("d-none");
 }
 
-async function startQrScanner(explicitCameraId = null) {
-  if (html5QrScanner) return;
+function scheduleScanTick() {
+  if (!mediaStream || !scanVideoEl || !scanCanvasEl) return;
+  scanRafId = requestAnimationFrame(async () => {
+    if (!mediaStream || !scanVideoEl || !scanCanvasEl) return;
+    if (!isScannerPaused && !isProcessingScan && scanVideoEl.readyState >= 2) {
+      const w = scanVideoEl.videoWidth;
+      const h = scanVideoEl.videoHeight;
+      if (w > 0 && h > 0) {
+        if (scanCanvasEl.width !== w) scanCanvasEl.width = w;
+        if (scanCanvasEl.height !== h) scanCanvasEl.height = h;
+        const ctx = scanCanvasEl.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(scanVideoEl, 0, 0, w, h);
+        const imageData = ctx.getImageData(0, 0, w, h);
+        const decoded = jsQR(imageData.data, w, h, { inversionAttempts: "attemptBoth" });
+        if (decoded?.data) {
+          isProcessingScan = true;
+          isScannerPaused = true;
+          try {
+            scanVideoEl.pause();
+          } catch {
+            // Ignore pause error
+          }
+          await submitCheckinToken(decoded.data);
+          isProcessingScan = false;
+        }
+      }
+    }
+    scheduleScanTick();
+  });
+}
+
+async function startQrScanner(explicitDeviceId = null) {
+  if (mediaStream) return;
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     showScanResult(
@@ -386,71 +431,58 @@ async function startQrScanner(explicitCameraId = null) {
     return;
   }
 
-  const scanConfig = {
-    fps: 15,
-    videoConstraints: {
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-    },
-  };
-
-  const onDecode = async (decodedText) => {
-    if (isProcessingScan || isScannerPaused) return;
-    isProcessingScan = true;
-    try {
-      html5QrScanner.pause(true);
-      isScannerPaused = true;
-    } catch {
-      // Ignore pause error
-    }
-    await submitCheckinToken(decodedText);
-    isProcessingScan = false;
-  };
-
-  html5QrScanner = new Html5Qrcode("qrReader", {
-    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-    experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-    verbose: false,
-  });
-  const target = explicitCameraId || { facingMode: "environment" };
+  const constraints = explicitDeviceId
+    ? { video: { deviceId: { exact: explicitDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } }
+    : { video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } };
 
   try {
-    await html5QrScanner.start(target, scanConfig, onDecode, () => {});
-  } catch (firstErr) {
-    try {
-      if (!explicitCameraId) {
-        await html5QrScanner.start({ facingMode: "user" }, scanConfig, onDecode, () => {});
-      } else {
-        throw firstErr;
-      }
-    } catch (err) {
-      await stopQrScanner();
-      const msg =
-        err?.name === "NotAllowedError"
-          ? "Izin kamera ditolak oleh browser. Aktifkan izin kamera di pengaturan browser lalu coba lagi."
-          : err?.message || "Gagal membuka kamera. Gunakan input kode manual.";
-      showScanResult("danger", "Kamera Gagal Dibuka", msg, "");
-      return;
-    }
+    mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+  } catch (err) {
+    const msg =
+      err?.name === "NotAllowedError"
+        ? "Izin kamera ditolak oleh browser. Aktifkan izin kamera di pengaturan browser lalu coba lagi."
+        : err?.message || "Gagal membuka kamera. Gunakan input kode manual.";
+    showScanResult("danger", "Kamera Gagal Dibuka", msg, "");
+    return;
   }
+
+  const qrReader = document.getElementById("qrReader");
+  if (!qrReader) return;
+  qrReader.innerHTML = "";
+  scanVideoEl = document.createElement("video");
+  scanVideoEl.setAttribute("playsinline", "true");
+  scanVideoEl.muted = true;
+  scanVideoEl.autoplay = true;
+  scanVideoEl.style.width = "100%";
+  scanVideoEl.style.borderRadius = "6px";
+  scanVideoEl.style.display = "block";
+  scanVideoEl.srcObject = mediaStream;
+  qrReader.appendChild(scanVideoEl);
+
+  await scanVideoEl.play().catch(() => {});
+  scanCanvasEl = document.createElement("canvas");
+  isScannerPaused = false;
 
   startScannerBtn?.classList.add("d-none");
   stopScannerBtn?.classList.remove("d-none");
+  scheduleScanTick();
 
-  const cameras = await Html5Qrcode.getCameras().catch(() => []);
+  const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+  const cameras = devices.filter((d) => d.kind === "videoinput");
   if (cameraSelect && cameras.length) {
     cameraSelect.innerHTML = "";
     for (const cam of cameras) {
       const opt = document.createElement("option");
-      opt.value = cam.id;
+      opt.value = cam.deviceId;
       opt.textContent = cam.label || `Kamera ${cameraSelect.length + 1}`;
       cameraSelect.appendChild(opt);
     }
-    if (explicitCameraId) {
-      cameraSelect.value = explicitCameraId;
-    } else {
-      const backCam = cameras.find((c) => /back|rear|environment/i.test(c.label || ""));
-      if (backCam) cameraSelect.value = backCam.id;
+    const activeTrack = mediaStream.getVideoTracks()[0];
+    const activeId = activeTrack?.getSettings?.().deviceId;
+    if (explicitDeviceId) {
+      cameraSelect.value = explicitDeviceId;
+    } else if (activeId) {
+      cameraSelect.value = activeId;
     }
     cameraSelect.classList.remove("d-none");
   }
@@ -534,7 +566,7 @@ startScannerBtn?.addEventListener("click", () => {
 });
 
 cameraSelect?.addEventListener("change", async () => {
-  if (!html5QrScanner) return;
+  if (!mediaStream) return;
   const nextId = cameraSelect.value;
   await stopQrScanner();
   await startQrScanner(nextId);
@@ -545,9 +577,9 @@ stopScannerBtn?.addEventListener("click", () => {
 });
 
 resumeScannerBtn?.addEventListener("click", () => {
-  if (html5QrScanner && isScannerPaused) {
-    html5QrScanner.resume();
+  if (mediaStream && isScannerPaused) {
     isScannerPaused = false;
+    scanVideoEl?.play().catch(() => {});
     resumeScannerBtn.classList.add("d-none");
   }
 });

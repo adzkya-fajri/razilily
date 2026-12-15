@@ -1211,10 +1211,19 @@ button {
     align-items: center;
     text-align: center;
   }
+  .gift-header {
+    flex-direction: column-reverse;
+    margin-bottom: 0;
+  }
+  .gift-dove {
+    margin-top: -10px;
+    margin-bottom: -14px;
+  }
   .gift-message {
     text-align: center;
   }
   .envelope-btn {
+    order: -1;
     margin-inline: auto;
   }
   .gift-stage {

@@ -302,46 +302,6 @@
           clearProps: "transform,opacity",
         });
       }
-
-      if (window.ScrollTrigger) {
-        gsap.to(".hero-bg", {
-          yPercent: 10,
-          ease: "none",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: heroEl,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.7,
-          },
-        });
-        if (document.querySelector(".hero-couple")) {
-          gsap.to(".hero-couple", {
-            y: -24,
-            xPercent: -50,
-            ease: "none",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: heroEl,
-              start: "top top",
-              end: "bottom top",
-              scrub: 0.7,
-            },
-          });
-        }
-        gsap.to(".hero-content", {
-          y: -36,
-          opacity: 0.25,
-          ease: "none",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: heroEl,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.7,
-          },
-        });
-      }
     }
 
     revealOnScroll(".date-band", ".date-center", { y: 36, start: "top 86%" });

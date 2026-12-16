@@ -267,6 +267,11 @@
         onEnter: () => tween.restart(),
         onEnterBack: () => tween.restart(),
         onLeave: () => tween.pause(0),
+        onRefresh: (self) => {
+          if (self.isActive) {
+            tween.progress(1);
+          }
+        },
       });
       window.ScrollTrigger.create({
         trigger: triggerEl,

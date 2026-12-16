@@ -264,18 +264,18 @@
           : triggerElOrSelector;
       const targets = gsap.utils.toArray(targetElOrSelector);
       if (!triggerEl || !targets.length) return;
-      const { start = "top 80%", ...tweenVars } = vars;
+      const { start = "top 84%", end = "bottom 12%", ...tweenVars } = vars;
       gsap.from(targets, {
         opacity: 0,
-        duration: 1.05,
+        duration: 0.95,
         ease: "power3.out",
-        clearProps: "transform,opacity",
         ...tweenVars,
         scrollTrigger: window.ScrollTrigger
           ? {
               trigger: triggerEl,
               start,
-              once: true,
+              end,
+              toggleActions: "play reverse play reverse",
             }
           : undefined,
       });
@@ -319,12 +319,16 @@
           { clipPath: "inset(16% 0% 0% 0%)" },
           {
             clipPath: "inset(0% 0% 0% 0%)",
-            duration: 1.05,
+            duration: 1.0,
             delay: idx * 0.08,
             ease: "power3.out",
-            clearProps: "clipPath",
             scrollTrigger: window.ScrollTrigger
-              ? { trigger: card, start: "top 82%", once: true }
+              ? {
+                  trigger: card,
+                  start: "top 84%",
+                  end: "bottom 12%",
+                  toggleActions: "play reverse play reverse",
+                }
               : undefined,
           },
         );
@@ -352,11 +356,15 @@
           opacity: 1,
           y: 0,
           filter: "blur(0px)",
-          duration: 1.1,
+          duration: 1.0,
           ease: "power2.out",
-          clearProps: "transform,opacity,filter",
           scrollTrigger: window.ScrollTrigger
-            ? { trigger: quoteBand, start: "top 82%", once: true }
+            ? {
+                trigger: quoteBand,
+                start: "top 84%",
+                end: "bottom 12%",
+                toggleActions: "play reverse play reverse",
+              }
             : undefined,
         },
       );
@@ -381,11 +389,15 @@
             y: 0,
             clipPath: "inset(0% 0% 0% 0%)",
             stagger: 0.12,
-            duration: 1.0,
+            duration: 0.95,
             ease: "power3.out",
-            clearProps: "clipPath,transform,opacity",
             scrollTrigger: window.ScrollTrigger
-              ? { trigger: row, start: "top 82%", once: true }
+              ? {
+                  trigger: row,
+                  start: "top 84%",
+                  end: "bottom 12%",
+                  toggleActions: "play reverse play reverse",
+                }
               : undefined,
           },
         );
@@ -394,11 +406,15 @@
         gsap.from(imgs, {
           scale: 1.07,
           stagger: 0.12,
-          duration: 1.1,
+          duration: 1.05,
           ease: "power3.out",
-          clearProps: "transform",
           scrollTrigger: window.ScrollTrigger
-            ? { trigger: row, start: "top 82%", once: true }
+            ? {
+                trigger: row,
+                start: "top 84%",
+                end: "bottom 12%",
+                toggleActions: "play reverse play reverse",
+              }
             : undefined,
         });
       }
@@ -470,14 +486,14 @@
           scaleX: isMirrored ? -1 : 1,
           scaleY: 1,
           transformOrigin: "center bottom",
-          duration: 1.1,
+          duration: 1.0,
           ease: "power2.out",
-          clearProps: "transform,opacity",
           scrollTrigger: window.ScrollTrigger
             ? {
                 trigger: floral.parentElement || floral,
-                start: "top 85%",
-                once: true,
+                start: "top 86%",
+                end: "bottom 12%",
+                toggleActions: "play reverse play reverse",
               }
             : undefined,
         },

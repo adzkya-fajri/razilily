@@ -307,7 +307,7 @@ button {
 }
 
 .couple-photo {
-  width: clamp(128px, calc(56px + 18.34vw), 320px);
+  width: clamp(148px, calc(64px + 20vw), 360px);
   height: auto;
   object-fit: contain;
 }
@@ -1499,7 +1499,7 @@ button {
     gap: clamp(10px, 1.6svh, 16px);
   }
   .couple-photo {
-    width: clamp(92px, 13.5svh, 135px);
+    width: clamp(118px, 17svh, 165px);
   }
   .couple-name {
     margin: 4px 0 2px;

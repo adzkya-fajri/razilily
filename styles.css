@@ -83,11 +83,9 @@ button {
 
 .page {
   width: 100%;
-  max-width: 1440px;
   margin: 0 auto;
   background-color: var(--surface-display);
   overflow-x: hidden;
-  box-shadow: var(--shadow-card);
 }
 
 .container {
@@ -1233,7 +1231,6 @@ button {
 .subpage-card {
   position: relative;
   width: 100%;
-  max-width: 1440px;
   min-height: 100svh;
   padding: clamp(64px, calc(48px + 4.44vw), 112px) clamp(16px, calc(0px + 4.44vw), 64px) clamp(24px, calc(16px + 2.22vw), 48px);
   background-color: var(--surface-display);

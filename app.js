@@ -257,6 +257,24 @@
       window.ScrollTrigger.config({ ignoreMobileResize: true });
     }
 
+    function attachBidirectionalScroll(triggerEl, tween, start = "top 86%") {
+      if (!window.ScrollTrigger || !triggerEl || !tween) return;
+      tween.pause(0);
+      window.ScrollTrigger.create({
+        trigger: triggerEl,
+        start,
+        end: "bottom top",
+        onEnter: () => tween.restart(),
+        onEnterBack: () => tween.restart(),
+        onLeave: () => tween.pause(0),
+      });
+      window.ScrollTrigger.create({
+        trigger: triggerEl,
+        start: "top bottom",
+        onLeaveBack: () => tween.pause(0),
+      });
+    }
+
     function revealOnScroll(triggerElOrSelector, targetElOrSelector, vars = {}) {
       const triggerEl =
         typeof triggerElOrSelector === "string"
@@ -264,21 +282,14 @@
           : triggerElOrSelector;
       const targets = gsap.utils.toArray(targetElOrSelector);
       if (!triggerEl || !targets.length) return;
-      const { start = "top 84%", end = "bottom 12%", ...tweenVars } = vars;
-      gsap.from(targets, {
+      const { start = "top 86%", ...tweenVars } = vars;
+      const tween = gsap.from(targets, {
         opacity: 0,
         duration: 0.95,
         ease: "power3.out",
         ...tweenVars,
-        scrollTrigger: window.ScrollTrigger
-          ? {
-              trigger: triggerEl,
-              start,
-              end,
-              toggleActions: "play reverse play reverse",
-            }
-          : undefined,
       });
+      attachBidirectionalScroll(triggerEl, tween, start);
     }
 
     const heroEl = document.querySelector(".hero");
@@ -314,7 +325,7 @@
       const photo = card.querySelector(".couple-photo");
       const textEls = card.querySelectorAll(".couple-name, .couple-parents");
       if (frame) {
-        gsap.fromTo(
+        const frameTween = gsap.fromTo(
           frame,
           { clipPath: "inset(16% 0% 0% 0%)" },
           {
@@ -322,16 +333,9 @@
             duration: 1.0,
             delay: idx * 0.08,
             ease: "power3.out",
-            scrollTrigger: window.ScrollTrigger
-              ? {
-                  trigger: card,
-                  start: "top 84%",
-                  end: "bottom 12%",
-                  toggleActions: "play reverse play reverse",
-                }
-              : undefined,
           },
         );
+        attachBidirectionalScroll(card, frameTween, "top 86%");
       }
       if (photo) {
         revealOnScroll(card, photo, { scale: 1.07, duration: 1.15, delay: idx * 0.08, start: "top 82%" });
@@ -349,7 +353,7 @@
     const quoteBand = document.querySelector(".quote-band");
     const arabicQuote = document.querySelector(".arabic-quote");
     if (quoteBand && arabicQuote) {
-      gsap.fromTo(
+      const quoteTween = gsap.fromTo(
         arabicQuote,
         { opacity: 0, y: 20, filter: "blur(4px)" },
         {
@@ -358,16 +362,9 @@
           filter: "blur(0px)",
           duration: 1.0,
           ease: "power2.out",
-          scrollTrigger: window.ScrollTrigger
-            ? {
-                trigger: quoteBand,
-                start: "top 84%",
-                end: "bottom 12%",
-                toggleActions: "play reverse play reverse",
-              }
-            : undefined,
         },
       );
+      attachBidirectionalScroll(quoteBand, quoteTween, "top 86%");
     }
     revealOnScroll(".quote-band", ".quote-translation", {
       y: 24,
@@ -381,7 +378,7 @@
       const items = row.querySelectorAll(".gallery-item");
       const imgs = row.querySelectorAll(".gallery-item img");
       if (items.length) {
-        gsap.fromTo(
+        const itemsTween = gsap.fromTo(
           items,
           { opacity: 0, y: 32, clipPath: "inset(14% 0% 0% 0%)" },
           {
@@ -391,32 +388,18 @@
             stagger: 0.12,
             duration: 0.95,
             ease: "power3.out",
-            scrollTrigger: window.ScrollTrigger
-              ? {
-                  trigger: row,
-                  start: "top 84%",
-                  end: "bottom 12%",
-                  toggleActions: "play reverse play reverse",
-                }
-              : undefined,
           },
         );
+        attachBidirectionalScroll(row, itemsTween, "top 86%");
       }
       if (imgs.length) {
-        gsap.from(imgs, {
+        const imgsTween = gsap.from(imgs, {
           scale: 1.07,
           stagger: 0.12,
           duration: 1.05,
           ease: "power3.out",
-          scrollTrigger: window.ScrollTrigger
-            ? {
-                trigger: row,
-                start: "top 84%",
-                end: "bottom 12%",
-                toggleActions: "play reverse play reverse",
-              }
-            : undefined,
         });
+        attachBidirectionalScroll(row, imgsTween, "top 86%");
       }
     });
 
@@ -474,7 +457,7 @@
 
     gsap.utils.toArray(".floral-corner").forEach((floral) => {
       const isMirrored = floral.classList.contains("floral-corner--br");
-      gsap.fromTo(
+      const floralTween = gsap.fromTo(
         floral,
         {
           opacity: 0,
@@ -488,16 +471,9 @@
           transformOrigin: "center bottom",
           duration: 1.0,
           ease: "power2.out",
-          scrollTrigger: window.ScrollTrigger
-            ? {
-                trigger: floral.parentElement || floral,
-                start: "top 86%",
-                end: "bottom 12%",
-                toggleActions: "play reverse play reverse",
-              }
-            : undefined,
         },
       );
+      attachBidirectionalScroll(floral.parentElement || floral, floralTween, "top 88%");
     });
 
     if (document.querySelector(".subpage-gift-stage")) {

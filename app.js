@@ -456,19 +456,11 @@
     revealOnScroll(".closing-section", ".closing-dove--right", { x: 32, y: 10, start: "top 88%" });
 
     gsap.utils.toArray(".floral-corner").forEach((floral) => {
-      const isMirrored = floral.classList.contains("floral-corner--br");
       const floralTween = gsap.fromTo(
         floral,
-        {
-          opacity: 0,
-          scaleX: isMirrored ? -0.88 : 0.88,
-          scaleY: 0.88,
-        },
+        { opacity: 0 },
         {
           opacity: 1,
-          scaleX: isMirrored ? -1 : 1,
-          scaleY: 1,
-          transformOrigin: "center bottom",
           duration: 1.0,
           ease: "power2.out",
         },

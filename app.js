@@ -407,7 +407,7 @@
       const illus = card.querySelector(".schedule-illus");
       const details = card.querySelectorAll(".schedule-title, .schedule-time, .btn-pill");
       if (illus) {
-        revealOnScroll(card, illus, { y: -22, duration: 1.0, delay: idx * 0.08, start: "top 82%" });
+        revealOnScroll(card, illus, { y: 18, scale: 0.94, duration: 0.95, delay: idx * 0.08, start: "top 86%" });
       }
       if (details.length) {
         revealOnScroll(card, details, {

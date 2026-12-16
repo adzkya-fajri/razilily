@@ -1566,10 +1566,10 @@ button {
   }
   .schedule-grid {
     grid-template-columns: 1fr;
-    gap: clamp(16px, 3svh, 28px);
+    gap: clamp(24px, 4svh, 36px);
   }
   .schedule-illus {
-    height: clamp(110px, 18.5svh, 175px);
+    height: clamp(100px, 16.5svh, 155px);
     margin-bottom: clamp(6px, 1svh, 12px);
   }
   .schedule-title {

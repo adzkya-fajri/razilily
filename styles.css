@@ -141,7 +141,7 @@ button {
 .hero-couple {
   position: absolute;
   left: 50%;
-  bottom: clamp(48px, calc(31.5px + 4.20vw), 92px);
+  bottom: clamp(22px, calc(12px + 2.4vw), 52px);
   transform: translateX(-50%);
   width: clamp(200px, calc(156.9px + 10.98vw), 320px);
   height: auto;
@@ -195,7 +195,7 @@ button {
 }
 
 .date-band {
-  margin-top: clamp(-120px, calc(-21px - 6.88vw), -48px);
+  margin-top: clamp(-96px, calc(-14px - 5.5vw), -36px);
   padding-top: clamp(72px, calc(43.4px + 7.26vw), 148px);
   padding-bottom: clamp(56px, calc(38px + 4.58vw), 104px);
 }
@@ -1428,7 +1428,7 @@ button {
 /* Responsive structural breakpoints (sizes/positions scale fluidly via clamp above) */
 @media (max-width: 900px) {
   .parchment-band {
-    background-size: cover;
+    background-size: 100% 100%;
     background-position: center;
   }
   .rsvp-dove-side {

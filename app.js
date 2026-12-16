@@ -259,7 +259,15 @@
 
     function attachBidirectionalScroll(triggerEl, tween, start = "top 86%") {
       if (!window.ScrollTrigger || !triggerEl || !tween) return;
-      tween.pause(0);
+      const initialRect = triggerEl.getBoundingClientRect();
+      const isCurrentlyVisible =
+        initialRect.top <= window.innerHeight * 0.9 && initialRect.bottom > 0;
+      if (isCurrentlyVisible) {
+        tween.progress(1);
+      } else {
+        tween.pause(0);
+      }
+
       window.ScrollTrigger.create({
         trigger: triggerEl,
         start,
@@ -268,7 +276,8 @@
         onEnterBack: () => tween.restart(),
         onLeave: () => tween.pause(0),
         onRefresh: (self) => {
-          if (self.isActive) {
+          const rect = triggerEl.getBoundingClientRect();
+          if (self.isActive || (rect.top <= window.innerHeight * 0.9 && rect.bottom > 0)) {
             tween.progress(1);
           }
         },
@@ -276,7 +285,12 @@
       window.ScrollTrigger.create({
         trigger: triggerEl,
         start: "top bottom",
-        onLeaveBack: () => tween.pause(0),
+        onLeaveBack: () => {
+          const rect = triggerEl.getBoundingClientRect();
+          if (rect.top >= window.innerHeight) {
+            tween.pause(0);
+          }
+        },
       });
     }
 
@@ -494,4 +508,9 @@
   }
 
   initAnimations();
+
+  if (window.ScrollTrigger) {
+    window.addEventListener("load", () => window.ScrollTrigger?.refresh());
+    window.addEventListener("pageshow", () => window.ScrollTrigger?.refresh());
+  }
 })();

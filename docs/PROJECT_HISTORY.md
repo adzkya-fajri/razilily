@@ -115,6 +115,16 @@ Dokumen ini merangkum seluruh kriteria teknis proyek **The Wedding of Razi & Lil
   - `01fb70d`: Tambah [`functions/[[path]].js`](../functions/%5B%5Bpath%5D%5D.js), unit test di `server/tests/api.test.mjs`, dan pembaruan `docs/README.md` + `docs/ARCHITECTURE.md`; deploy live ke `https://razilily.pages.dev`.
   - `50117f0`: Perbarui [`AGENTS.md`](../AGENTS.md) untuk aturan auto-commit jam kerja `08:00–17:00 WIB` tanpa auto-push.
 
+### Fase 7 — Audit GSAP & Perbaikan Stabilitas Animasi (`95c23f2` – `e9e88f0`)
+- **Ringkasan Permintaan User:**
+  - Penulisan dokumentasi kriteria, riwayat chat, perubahan kode, dan audit source verbatim GSAP + ScrollTrigger di `docs/`.
+  - Perbaikan konflik CSS `transition: transform` vs inline `transform` GSAP (`.gsap-animating` + `clearProps: "transform"` di `onComplete`), pembersihan `filter` pada `.arabic-quote`, `killTweensOf` di `closeModal`, debounce `ScrollTrigger.refresh()` untuk `img[loading="lazy"]`, penghapusan `ScrollTrigger.min.js` di `gift.html` & `rsvp.html`, serta `overflow-x: clip` pada `.page`.
+  - Menghilangkan efek muncul mendadak dengan mengganti easing ke `power2.out`, menginisialisasi seluruh tween scroll dengan `paused: true`, dan mengubah `attachBidirectionalScroll` menjadi berbasis `playIfPaused()` tanpa `tween.progress(1)`.
+- **Commit & Kode yang Diubah:**
+  - `95c23f2`, `f54ad3c`: Tambah `docs/PROJECT_HISTORY.md` dan `docs/GSAP_AUDIT_SOURCE.md`.
+  - `05b06a3`: Perbaikan konflik `.gsap-animating` (`styles.css`), `closeModal`, `clearProps` `filter`/`transform`, lazy-image `ScrollTrigger.refresh()` (`app.js`), penghapusan `ScrollTrigger.min.js` di `gift.html` & `rsvp.html`, dan pembaruan `server/tests/api.test.mjs`.
+  - `295f6b6`, `e9e88f0`: `paused: true` pada seluruh tween scroll, `playIfPaused()` di `attachBidirectionalScroll`, `power2.out`, serta pembaruan `docs/ARCHITECTURE.md`.
+
 ---
 
 ## 3. Peta Ringkas File yang Berubah di Proyek

@@ -942,11 +942,15 @@ Dokumen ini berisi cuplikan kode asli (*verbatim*) beserta nomor baris untuk sel
 
 ---
 
-## 4. Catatan `ScrollTrigger.refresh()`
+## 4. Catatan `ScrollTrigger.refresh()` & Status Perbaikan Terbaru
 
-1. **Event `load` dan `pageshow` (`app.js:512-515`):**
+1. **Event `load` dan `pageshow` (`app.js:594-595`):**
    - `window.ScrollTrigger?.refresh()` dipanggil pada `window` event `"load"` dan `"pageshow"`.
-2. **Gambar `loading="lazy"` (`index.html`):**
-   - Tidak ada pemanggilan `ScrollTrigger.refresh()` per gambar setelah gambar `loading="lazy"` selesai dimuat/di-decode (misalnya listener `img.addEventListener("load", ...)`). Hanya event `window` `"load"` yang terdaftar, padahal gambar `loading="lazy"` di bawah layar dapat baru dimuat setelah `window.load` selesai ketika pengguna mulai menggulir halaman.
+2. **Gambar `loading="lazy"` (`app.js:579-592` — Diperbarui pada `05b06a3`):**
+   - Sudah ditambahkan listener `"load"` ter-debounce (`150ms`) pada setiap `img[loading="lazy"]` yang belum `!img.complete` untuk memanggil `window.ScrollTrigger?.refresh()`.
 3. **Perubahan tinggi layout (Tab Gift & Submit RSVP):**
-   - Pada `gift.html` (`setGiftView`, `app.js:59-78`) maupun `rsvp.html` (submit `#rsvpForm` / klik `#rsvpAnotherBtn`, `app.js:189-217`), tidak ada pemanggilan `ScrollTrigger.refresh()`. Namun, `gift.html` dan `rsvp.html` memang tidak mendaftarkan instance `ScrollTrigger` apa pun (keduanya hanya memakai `gsap.from` / `gsap.fromTo` langsung).
+   - Pada `gift.html` (`setGiftView`) maupun `rsvp.html` (`#rsvpForm` / `#rsvpAnotherBtn`), `ScrollTrigger.min.js` sudah dihapus karena kedua sub-halaman tidak memakai `ScrollTrigger` (hanya `gsap.from` / `gsap.fromTo`).
+4. **Ringkasan Perbaikan Pasca-Audit (`05b06a3`, `295f6b6`, `e9e88f0`):**
+   - Utility `.gsap-animating { transition: none !important; }` dan `.page { overflow-x: clip; }` ditambahkan di `styles.css`.
+   - `closeModal()` kini memanggil `gsap.killTweensOf()` pada modal dan `.lightbox-img`.
+   - Seluruh tween scroll dibuat dengan `paused: true`, memakai `ease: "power2.out"`, dikontrol `playIfPaused()` (`tween.restart(true)` tanpa `tween.progress(1)` di `onRefresh`), dan membersihkan `transform`/`filter`/`clipPath` di `onComplete`.

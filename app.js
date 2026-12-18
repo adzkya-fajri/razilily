@@ -282,7 +282,7 @@
       });
     }
 
-    function attachBidirectionalScroll(triggerEl, tween, start = "top 86%") {
+    function attachBidirectionalScroll(triggerEl, tween, start = "top 90%") {
       if (!window.ScrollTrigger || !triggerEl || !tween) return;
       const startRatio = parseStartRatio(start);
       const initialRect = triggerEl.getBoundingClientRect();
@@ -317,9 +317,11 @@
         onRefresh: (self) => {
           if (!tween.isActive() && tween.progress() === 0) {
             const rect = triggerEl.getBoundingClientRect();
-            if (self.isActive || (rect.top <= window.innerHeight * startRatio && rect.bottom > 0)) {
+            if (rect.top < 0 && rect.bottom > 0) {
               tween.progress(1);
               setAnimatingClass(tween.targets(), false);
+            } else if (self.isActive || (rect.top <= window.innerHeight * startRatio && rect.bottom > 0)) {
+              tween.restart();
             }
           }
         },
@@ -344,11 +346,11 @@
           : triggerElOrSelector;
       const targets = gsap.utils.toArray(targetElOrSelector);
       if (!triggerEl || !targets.length) return;
-      const { start = "top 86%", onStart, onComplete, ...tweenVars } = vars;
+      const { start = "top 90%", onStart, onComplete, ...tweenVars } = vars;
       const tween = gsap.from(targets, {
         opacity: 0,
-        duration: 0.95,
-        ease: "power3.out",
+        duration: 1.1,
+        ease: "power2.out",
         ...tweenVars,
         onStart: () => {
           setAnimatingClass(targets, true);
@@ -367,30 +369,30 @@
     if (heroEl) {
       gsap.from([".hero-subtitle", ".hero-title"], {
         opacity: 0,
-        y: 26,
-        duration: 0.95,
+        y: 22,
+        duration: 1.05,
         stagger: 0.14,
-        ease: "power3.out",
+        ease: "power2.out",
         clearProps: "transform,opacity",
       });
       if (document.querySelector(".hero-couple")) {
         gsap.from(".hero-couple", {
           opacity: 0,
-          y: 30,
+          y: 24,
           xPercent: -50,
-          duration: 1.05,
-          delay: 0.16,
-          ease: "power3.out",
+          duration: 1.15,
+          delay: 0.15,
+          ease: "power2.out",
           clearProps: "transform,opacity",
         });
       }
     }
 
-    revealOnScroll(".date-band", ".date-center", { y: 36, start: "top 86%" });
-    revealOnScroll(".date-band", ".dove--left", { x: -44, y: 12, duration: 1.15, start: "top 86%" });
-    revealOnScroll(".date-band", ".dove--right", { x: 44, y: 12, duration: 1.15, start: "top 86%" });
+    revealOnScroll(".date-band", ".date-center", { y: 26, start: "top 90%" });
+    revealOnScroll(".date-band", ".dove--left", { x: -32, y: 10, duration: 1.2, start: "top 90%" });
+    revealOnScroll(".date-band", ".dove--right", { x: 32, y: 10, duration: 1.2, start: "top 90%" });
 
-    revealOnScroll("#couple", "#couple .section-script-title", { y: 34 });
+    revealOnScroll("#couple", "#couple .section-script-title", { y: 24 });
     gsap.utils.toArray("#couple .couple-card").forEach((card, idx) => {
       const frame = card.querySelector(".arch-frame");
       const photo = card.querySelector(".couple-photo");
@@ -401,22 +403,22 @@
           { clipPath: "inset(16% 0% 0% 0%)" },
           {
             clipPath: "inset(0% 0% 0% 0%)",
-            duration: 1.0,
+            duration: 1.1,
             delay: idx * 0.08,
-            ease: "power3.out",
+            ease: "power2.out",
           },
         );
-        attachBidirectionalScroll(card, frameTween, "top 86%");
+        attachBidirectionalScroll(card, frameTween, "top 90%");
       }
       if (photo) {
-        revealOnScroll(card, photo, { scale: 1.07, duration: 1.15, delay: idx * 0.08, start: "top 82%" });
+        revealOnScroll(card, photo, { scale: 1.05, duration: 1.2, delay: idx * 0.08, start: "top 90%" });
       }
       if (textEls.length) {
         revealOnScroll(card, textEls, {
-          y: 26,
+          y: 20,
           stagger: 0.1,
           delay: 0.12 + idx * 0.08,
-          start: "top 82%",
+          start: "top 90%",
         });
       }
     });
@@ -426,12 +428,12 @@
     if (quoteBand && arabicQuote) {
       const quoteTween = gsap.fromTo(
         arabicQuote,
-        { opacity: 0, y: 20, filter: "blur(4px)" },
+        { opacity: 0, y: 18, filter: "blur(4px)" },
         {
           opacity: 1,
           y: 0,
           filter: "blur(0px)",
-          duration: 1.0,
+          duration: 1.1,
           ease: "power2.out",
           onStart: () => setAnimatingClass(arabicQuote, true),
           onComplete: () => {
@@ -440,30 +442,30 @@
           },
         },
       );
-      attachBidirectionalScroll(quoteBand, quoteTween, "top 86%");
+      attachBidirectionalScroll(quoteBand, quoteTween, "top 90%");
     }
     revealOnScroll(".quote-band", ".quote-translation", {
-      y: 24,
-      duration: 1.0,
-      delay: 0.25,
-      start: "top 82%",
+      y: 20,
+      duration: 1.1,
+      delay: 0.22,
+      start: "top 90%",
     });
 
-    revealOnScroll("#gallery", "#gallery .section-script-title", { y: 34, start: "top 82%" });
+    revealOnScroll("#gallery", "#gallery .section-script-title", { y: 24, start: "top 90%" });
     gsap.utils.toArray("#gallery .gallery-row").forEach((row) => {
       const items = row.querySelectorAll(".gallery-item");
       const imgs = row.querySelectorAll(".gallery-item img");
       if (items.length) {
         const itemsTween = gsap.fromTo(
           items,
-          { opacity: 0, y: 32, clipPath: "inset(14% 0% 0% 0%)" },
+          { opacity: 0, y: 24, clipPath: "inset(12% 0% 0% 0%)" },
           {
             opacity: 1,
             y: 0,
             clipPath: "inset(0% 0% 0% 0%)",
             stagger: 0.12,
-            duration: 0.95,
-            ease: "power3.out",
+            duration: 1.1,
+            ease: "power2.out",
             onStart: () => setAnimatingClass(items, true),
             onComplete: () => {
               setAnimatingClass(items, false);
@@ -471,21 +473,21 @@
             },
           },
         );
-        attachBidirectionalScroll(row, itemsTween, "top 86%");
+        attachBidirectionalScroll(row, itemsTween, "top 90%");
       }
       if (imgs.length) {
         const imgsTween = gsap.from(imgs, {
-          scale: 1.07,
+          scale: 1.05,
           stagger: 0.12,
-          duration: 1.05,
-          ease: "power3.out",
+          duration: 1.15,
+          ease: "power2.out",
           onStart: () => setAnimatingClass(imgs, true),
           onComplete: () => {
             setAnimatingClass(imgs, false);
             gsap.set(imgs, { clearProps: "transform" });
           },
         });
-        attachBidirectionalScroll(row, imgsTween, "top 86%");
+        attachBidirectionalScroll(row, imgsTween, "top 90%");
       }
     });
 
@@ -493,53 +495,53 @@
       const illus = card.querySelector(".schedule-illus");
       const details = card.querySelectorAll(".schedule-title, .schedule-time, .btn-pill");
       if (illus) {
-        revealOnScroll(card, illus, { y: 18, scale: 0.94, duration: 0.95, delay: idx * 0.08, start: "top 86%" });
+        revealOnScroll(card, illus, { y: 18, scale: 0.96, duration: 1.05, delay: idx * 0.08, start: "top 90%" });
       }
       if (details.length) {
         revealOnScroll(card, details, {
-          y: 26,
+          y: 20,
           stagger: 0.1,
-          delay: 0.15 + idx * 0.08,
-          duration: 0.9,
-          start: "top 82%",
+          delay: 0.14 + idx * 0.08,
+          duration: 1.0,
+          start: "top 90%",
         });
       }
     });
 
-    revealOnScroll("#rsvp", "#rsvp .rsvp-cta-visual", { x: -28, y: 28, duration: 1.05, start: "top 82%" });
+    revealOnScroll("#rsvp", "#rsvp .rsvp-cta-visual", { x: -22, y: 20, duration: 1.1, start: "top 90%" });
     revealOnScroll("#rsvp", "#rsvp .rsvp-cta-copy", {
-      x: 28,
-      y: 28,
-      duration: 1.05,
+      x: 22,
+      y: 20,
+      duration: 1.1,
       delay: 0.1,
-      start: "top 82%",
+      start: "top 90%",
     });
 
-    revealOnScroll("#gift", "#gift .gift-title", { y: 26, start: "top 82%" });
-    revealOnScroll("#gift", "#gift .gift-dove", { y: -20, duration: 1.05, start: "top 82%" });
+    revealOnScroll("#gift", "#gift .gift-title", { y: 20, start: "top 90%" });
+    revealOnScroll("#gift", "#gift .gift-dove", { y: -16, duration: 1.1, start: "top 90%" });
     revealOnScroll("#gift", "#gift .envelope-btn", {
-      y: 28,
-      scale: 0.9,
-      duration: 1.0,
+      y: 22,
+      scale: 0.94,
+      duration: 1.05,
       delay: 0.12,
-      start: "top 82%",
+      start: "top 90%",
     });
     revealOnScroll("#gift", "#gift .gift-message", {
-      y: 24,
-      duration: 0.95,
-      delay: 0.22,
-      start: "top 84%",
+      y: 18,
+      duration: 1.05,
+      delay: 0.2,
+      start: "top 90%",
     });
 
-    revealOnScroll(".closing-section", ".closing-text", { y: 28, start: "top 88%" });
+    revealOnScroll(".closing-section", ".closing-text", { y: 20, start: "top 92%" });
     revealOnScroll(".closing-section", ".closing-names", {
-      y: 28,
-      scale: 0.95,
+      y: 20,
+      scale: 0.96,
       delay: 0.12,
-      start: "top 88%",
+      start: "top 92%",
     });
-    revealOnScroll(".closing-section", ".closing-dove--left", { x: -32, y: 10, start: "top 88%" });
-    revealOnScroll(".closing-section", ".closing-dove--right", { x: 32, y: 10, start: "top 88%" });
+    revealOnScroll(".closing-section", ".closing-dove--left", { x: -24, y: 8, start: "top 92%" });
+    revealOnScroll(".closing-section", ".closing-dove--right", { x: 24, y: 8, start: "top 92%" });
 
     gsap.utils.toArray(".floral-corner").forEach((floral) => {
       const floralTween = gsap.fromTo(
@@ -547,11 +549,11 @@
         { opacity: 0 },
         {
           opacity: 1,
-          duration: 1.0,
+          duration: 1.1,
           ease: "power2.out",
         },
       );
-      attachBidirectionalScroll(floral.parentElement || floral, floralTween, "top 88%");
+      attachBidirectionalScroll(floral.parentElement || floral, floralTween, "top 92%");
     });
 
     if (document.querySelector(".subpage-gift-stage")) {

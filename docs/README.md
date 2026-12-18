@@ -142,4 +142,5 @@ npm run dev:cf
 
 ## Dokumentasi Lanjutan
 
-Lihat [`ARCHITECTURE.md`](ARCHITECTURE.md) untuk penjelasan mendalam alur data, skema database, keamanan, dan analisis kode per modul.
+- Lihat [`ARCHITECTURE.md`](ARCHITECTURE.md) untuk penjelasan mendalam alur data, skema database, keamanan, dan analisis kode per modul.
+- Lihat [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md) untuk daftar lengkap kriteria proyek, riwayat chat kronologis, dan daftar kode yang berubah per fase.

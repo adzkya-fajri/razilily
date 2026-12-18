@@ -13,7 +13,7 @@ Dokumen ini berisi cuplikan kode asli (*verbatim*) beserta nomor baris untuk sel
 9:   const canAnimate = () => Boolean(!prefersReducedMotion && window.gsap);
 ```
 
-### 1.2 Animasi Lightbox Modal (`app.js:21-48`)
+### 1.2 Animasi Lightbox Modal (`app.js:21-53`)
 ```javascript
 21:   function openModal(modal) {
 22:     if (!modal) return;
@@ -40,348 +40,442 @@ Dokumen ini berisi cuplikan kode asli (*verbatim*) beserta nomor baris untuk sel
 43: 
 44:   function closeModal(modal) {
 45:     if (!modal) return;
-46:     modal.hidden = true;
-47:     document.body.style.overflow = "";
-48:   }
+46:     if (window.gsap) {
+47:       window.gsap.killTweensOf(modal);
+48:       const img = modal.querySelector(".lightbox-img");
+49:       if (img) window.gsap.killTweensOf(img);
+50:     }
+51:     modal.hidden = true;
+52:     document.body.style.overflow = "";
+53:   }
 ```
 
-### 1.3 Animasi Interaksi Tab Wedding Gift (`app.js:58-94`)
+### 1.3 Animasi Interaksi Tab Wedding Gift (`app.js:63-108`)
 ```javascript
-58:   if (giftTabs.length && introPanel && bankPanel && qrisPanel) {
-59:     function setGiftView(mode, animate = true) {
-60:       giftTabs.forEach((t) => {
-61:         const active = t.dataset.giftTab === mode;
-62:         t.classList.toggle("is-active", active);
-63:         t.setAttribute("aria-selected", String(active));
-64:       });
-65:       introPanel.hidden = mode !== "intro";
-66:       bankPanel.hidden = mode !== "bank";
-67:       qrisPanel.hidden = mode !== "qris";
-68: 
-69:       if (animate && canAnimate()) {
-70:         const activePanel = mode === "intro" ? introPanel : mode === "bank" ? bankPanel : qrisPanel;
-71:         window.gsap.killTweensOf(activePanel);
-72:         window.gsap.fromTo(
-73:           activePanel,
-74:           { opacity: 0, y: 10, scale: 0.96 },
-75:           { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power2.out", clearProps: "transform,opacity" },
-76:         );
-77:       }
-78:     }
-79: 
-80:     setGiftView("intro", false);
-81: 
-82:     giftTabs.forEach((tab) => {
-83:       tab.addEventListener("click", () => {
-84:         if (canAnimate()) {
-85:           window.gsap.killTweensOf(tab);
-86:           window.gsap.fromTo(
-87:             tab,
-88:             { scale: 0.96 },
-89:             { scale: 1, duration: 0.28, ease: "power2.out", clearProps: "transform" },
-90:           );
-91:         }
-92:         setGiftView(tab.dataset.giftTab, true);
-93:       });
-94:     });
+63:   if (giftTabs.length && introPanel && bankPanel && qrisPanel) {
+64:     function setGiftView(mode, animate = true) {
+65:       giftTabs.forEach((t) => {
+66:         const active = t.dataset.giftTab === mode;
+67:         t.classList.toggle("is-active", active);
+68:         t.setAttribute("aria-selected", String(active));
+69:       });
+70:       introPanel.hidden = mode !== "intro";
+71:       bankPanel.hidden = mode !== "bank";
+72:       qrisPanel.hidden = mode !== "qris";
+73: 
+74:       if (animate && canAnimate()) {
+75:         const activePanel = mode === "intro" ? introPanel : mode === "bank" ? bankPanel : qrisPanel;
+76:         window.gsap.killTweensOf(activePanel);
+77:         window.gsap.fromTo(
+78:           activePanel,
+79:           { opacity: 0, y: 10, scale: 0.96 },
+80:           { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power2.out", clearProps: "transform,opacity" },
+81:         );
+82:       }
+83:     }
+84: 
+85:     setGiftView("intro", false);
+86: 
+87:     giftTabs.forEach((tab) => {
+88:       tab.addEventListener("click", () => {
+89:         if (canAnimate()) {
+90:           window.gsap.killTweensOf(tab);
+91:           window.gsap.fromTo(
+92:             tab,
+93:             { scale: 0.96 },
+94:             {
+95:               scale: 1,
+96:               duration: 0.28,
+97:               ease: "power2.out",
+98:               onStart: () => tab.classList.add("gsap-animating"),
+99:               onComplete: () => {
+100:                 tab.classList.remove("gsap-animating");
+101:                 window.gsap.set(tab, { clearProps: "transform" });
+102:               },
+103:             },
+104:           );
+105:         }
+106:         setGiftView(tab.dataset.giftTab, true);
+107:       });
+108:     });
 ```
 
-### 1.4 Animasi Kartu Sukses RSVP (`app.js:189-201`)
+### 1.4 Animasi Kartu Sukses RSVP (`app.js:203-215`)
 ```javascript
-189:         if (rsvpSuccessCard && rsvpSuccessMessage) {
-190:           rsvpSuccessMessage.textContent = successMsg;
-191:           rsvpForm.hidden = true;
-192:           rsvpSuccessCard.hidden = false;
-193:           if (canAnimate()) {
-194:             window.gsap.killTweensOf(rsvpSuccessCard);
-195:             window.gsap.fromTo(
-196:               rsvpSuccessCard,
-197:               { opacity: 0, y: 12 },
-198:               { opacity: 1, y: 0, duration: 0.4, ease: "power2.out", clearProps: "transform,opacity" },
-199:             );
-200:           }
-201:         }
+203:         if (rsvpSuccessCard && rsvpSuccessMessage) {
+204:           rsvpSuccessMessage.textContent = successMsg;
+205:           rsvpForm.hidden = true;
+206:           rsvpSuccessCard.hidden = false;
+207:           if (canAnimate()) {
+208:             window.gsap.killTweensOf(rsvpSuccessCard);
+209:             window.gsap.fromTo(
+210:               rsvpSuccessCard,
+211:               { opacity: 0, y: 12 },
+212:               { opacity: 1, y: 0, duration: 0.4, ease: "power2.out", clearProps: "transform,opacity" },
+213:             );
+214:           }
+215:         }
 ```
 
-### 1.5 `initAnimations`, `attachBidirectionalScroll`, `revealOnScroll`, & Event Listener `load`/`pageshow` (`app.js:249-516`)
+### 1.5 `initAnimations`, `parseStartRatio`, `setAnimatingClass`, `attachBidirectionalScroll`, `revealOnScroll`, & Event Listener `load`/`pageshow`/lazy (`app.js:263-597`)
 ```javascript
-249:   // =========================================================
-250:   // CALM SCROLL & ENTRANCE ANIMATIONS (GSAP + ScrollTrigger)
-251:   // =========================================================
-252:   function initAnimations() {
-253:     if (!canAnimate()) return;
-254:     const gsap = window.gsap;
-255:     if (window.ScrollTrigger) {
-256:       gsap.registerPlugin(window.ScrollTrigger);
-257:       window.ScrollTrigger.config({ ignoreMobileResize: true });
-258:     }
-259: 
-260:     function attachBidirectionalScroll(triggerEl, tween, start = "top 86%") {
-261:       if (!window.ScrollTrigger || !triggerEl || !tween) return;
-262:       const initialRect = triggerEl.getBoundingClientRect();
-263:       const isCurrentlyVisible =
-264:         initialRect.top <= window.innerHeight * 0.9 && initialRect.bottom > 0;
-265:       if (isCurrentlyVisible) {
-266:         tween.progress(1);
-267:       } else {
-268:         tween.pause(0);
-269:       }
-270: 
-271:       window.ScrollTrigger.create({
-272:         trigger: triggerEl,
-273:         start,
-274:         end: "bottom top",
-275:         onEnter: () => tween.restart(),
-276:         onEnterBack: () => tween.restart(),
-277:         onLeave: () => tween.pause(0),
-278:         onRefresh: (self) => {
-279:           const rect = triggerEl.getBoundingClientRect();
-280:           if (self.isActive || (rect.top <= window.innerHeight * 0.9 && rect.bottom > 0)) {
-281:             tween.progress(1);
-282:           }
-283:         },
-284:       });
-285:       window.ScrollTrigger.create({
-286:         trigger: triggerEl,
-287:         start: "top bottom",
-288:         onLeaveBack: () => {
-289:           const rect = triggerEl.getBoundingClientRect();
-290:           if (rect.top >= window.innerHeight) {
-291:             tween.pause(0);
-292:           }
-293:         },
-294:       });
-295:     }
-296: 
-297:     function revealOnScroll(triggerElOrSelector, targetElOrSelector, vars = {}) {
-298:       const triggerEl =
-299:         typeof triggerElOrSelector === "string"
-300:           ? document.querySelector(triggerElOrSelector)
-301:           : triggerElOrSelector;
-302:       const targets = gsap.utils.toArray(targetElOrSelector);
-303:       if (!triggerEl || !targets.length) return;
-304:       const { start = "top 86%", ...tweenVars } = vars;
-305:       const tween = gsap.from(targets, {
-306:         opacity: 0,
-307:         duration: 0.95,
-308:         ease: "power3.out",
-309:         ...tweenVars,
-310:       });
-311:       attachBidirectionalScroll(triggerEl, tween, start);
-312:     }
-313: 
-314:     const heroEl = document.querySelector(".hero");
-315:     if (heroEl) {
-316:       gsap.from([".hero-subtitle", ".hero-title"], {
-317:         opacity: 0,
-318:         y: 26,
-319:         duration: 0.95,
-320:         stagger: 0.14,
-321:         ease: "power3.out",
-322:         clearProps: "transform,opacity",
-323:       });
-324:       if (document.querySelector(".hero-couple")) {
-325:         gsap.from(".hero-couple", {
-326:           opacity: 0,
-327:           y: 30,
-328:           xPercent: -50,
-329:           duration: 1.05,
-330:           delay: 0.16,
-331:           ease: "power3.out",
-332:           clearProps: "transform,opacity",
-333:         });
-334:       }
-335:     }
-336: 
-337:     revealOnScroll(".date-band", ".date-center", { y: 36, start: "top 86%" });
-338:     revealOnScroll(".date-band", ".dove--left", { x: -44, y: 12, duration: 1.15, start: "top 86%" });
-339:     revealOnScroll(".date-band", ".dove--right", { x: 44, y: 12, duration: 1.15, start: "top 86%" });
-340: 
-341:     revealOnScroll("#couple", "#couple .section-script-title", { y: 34 });
-342:     gsap.utils.toArray("#couple .couple-card").forEach((card, idx) => {
-343:       const frame = card.querySelector(".arch-frame");
-344:       const photo = card.querySelector(".couple-photo");
-345:       const textEls = card.querySelectorAll(".couple-name, .couple-parents");
-346:       if (frame) {
-347:         const frameTween = gsap.fromTo(
-348:           frame,
-349:           { clipPath: "inset(16% 0% 0% 0%)" },
-350:           {
-351:             clipPath: "inset(0% 0% 0% 0%)",
-352:             duration: 1.0,
-353:             delay: idx * 0.08,
-354:             ease: "power3.out",
-355:           },
-356:         );
-357:         attachBidirectionalScroll(card, frameTween, "top 86%");
-358:       }
-359:       if (photo) {
-360:         revealOnScroll(card, photo, { scale: 1.07, duration: 1.15, delay: idx * 0.08, start: "top 82%" });
-361:       }
-362:       if (textEls.length) {
-363:         revealOnScroll(card, textEls, {
-364:           y: 26,
-365:           stagger: 0.1,
-366:           delay: 0.12 + idx * 0.08,
-367:           start: "top 82%",
-368:         });
-369:       }
-370:     });
-371: 
-372:     const quoteBand = document.querySelector(".quote-band");
-373:     const arabicQuote = document.querySelector(".arabic-quote");
-374:     if (quoteBand && arabicQuote) {
-375:       const quoteTween = gsap.fromTo(
-376:         arabicQuote,
-377:         { opacity: 0, y: 20, filter: "blur(4px)" },
-378:         {
-379:           opacity: 1,
-380:           y: 0,
-381:           filter: "blur(0px)",
-382:           duration: 1.0,
-383:           ease: "power2.out",
-384:         },
-385:       );
-386:       attachBidirectionalScroll(quoteBand, quoteTween, "top 86%");
-387:     }
-388:     revealOnScroll(".quote-band", ".quote-translation", {
-389:       y: 24,
-390:       duration: 1.0,
-391:       delay: 0.25,
-392:       start: "top 82%",
-393:     });
-394: 
-395:     revealOnScroll("#gallery", "#gallery .section-script-title", { y: 34, start: "top 82%" });
-396:     gsap.utils.toArray("#gallery .gallery-row").forEach((row) => {
-397:       const items = row.querySelectorAll(".gallery-item");
-398:       const imgs = row.querySelectorAll(".gallery-item img");
-399:       if (items.length) {
-400:         const itemsTween = gsap.fromTo(
-401:           items,
-402:           { opacity: 0, y: 32, clipPath: "inset(14% 0% 0% 0%)" },
-403:           {
-404:             opacity: 1,
-405:             y: 0,
-406:             clipPath: "inset(0% 0% 0% 0%)",
-407:             stagger: 0.12,
-408:             duration: 0.95,
-409:             ease: "power3.out",
-410:           },
-411:         );
-412:         attachBidirectionalScroll(row, itemsTween, "top 86%");
-413:       }
-414:       if (imgs.length) {
-415:         const imgsTween = gsap.from(imgs, {
-416:           scale: 1.07,
-417:           stagger: 0.12,
-418:           duration: 1.05,
-419:           ease: "power3.out",
-420:         });
-421:         attachBidirectionalScroll(row, imgsTween, "top 86%");
-422:       }
-423:     });
-424: 
-425:     gsap.utils.toArray("#schedule .schedule-card").forEach((card, idx) => {
-426:       const illus = card.querySelector(".schedule-illus");
-427:       const details = card.querySelectorAll(".schedule-title, .schedule-time, .btn-pill");
-428:       if (illus) {
-429:         revealOnScroll(card, illus, { y: 18, scale: 0.94, duration: 0.95, delay: idx * 0.08, start: "top 86%" });
-430:       }
-431:       if (details.length) {
-432:         revealOnScroll(card, details, {
-433:           y: 26,
-434:           stagger: 0.1,
-435:           delay: 0.15 + idx * 0.08,
-436:           duration: 0.9,
-437:           start: "top 82%",
-438:         });
-439:       }
-440:     });
-441: 
-442:     revealOnScroll("#rsvp", "#rsvp .rsvp-cta-visual", { x: -28, y: 28, duration: 1.05, start: "top 82%" });
-443:     revealOnScroll("#rsvp", "#rsvp .rsvp-cta-copy", {
-444:       x: 28,
-445:       y: 28,
-446:       duration: 1.05,
-447:       delay: 0.1,
-448:       start: "top 82%",
-449:     });
-450: 
-451:     revealOnScroll("#gift", "#gift .gift-title", { y: 26, start: "top 82%" });
-452:     revealOnScroll("#gift", "#gift .gift-dove", { y: -20, duration: 1.05, start: "top 82%" });
-453:     revealOnScroll("#gift", "#gift .envelope-btn", {
-454:       y: 28,
-455:       scale: 0.9,
-456:       duration: 1.0,
-457:       delay: 0.12,
-458:       start: "top 82%",
-459:     });
-460:     revealOnScroll("#gift", "#gift .gift-message", {
-461:       y: 24,
-462:       duration: 0.95,
-463:       delay: 0.22,
-464:       start: "top 84%",
-465:     });
-466: 
-467:     revealOnScroll(".closing-section", ".closing-text", { y: 28, start: "top 88%" });
-468:     revealOnScroll(".closing-section", ".closing-names", {
-469:       y: 28,
-470:       scale: 0.95,
-471:       delay: 0.12,
-472:       start: "top 88%",
-473:     });
-474:     revealOnScroll(".closing-section", ".closing-dove--left", { x: -32, y: 10, start: "top 88%" });
-475:     revealOnScroll(".closing-section", ".closing-dove--right", { x: 32, y: 10, start: "top 88%" });
-476: 
-477:     gsap.utils.toArray(".floral-corner").forEach((floral) => {
-478:       const floralTween = gsap.fromTo(
-479:         floral,
-480:         { opacity: 0 },
-481:         {
-482:           opacity: 1,
-483:           duration: 1.0,
-484:           ease: "power2.out",
-485:         },
-486:       );
-487:       attachBidirectionalScroll(floral.parentElement || floral, floralTween, "top 88%");
-488:     });
-489: 
-490:     if (document.querySelector(".subpage-gift-stage")) {
-491:       gsap.from(".subpage-gift-stage", {
-492:         opacity: 0,
-493:         y: 14,
-494:         duration: 0.7,
-495:         ease: "power2.out",
-496:         clearProps: "transform,opacity",
-497:       });
-498:     }
-499:     if (document.querySelector(".subpage-rsvp-stage")) {
-500:       gsap.from(".subpage-rsvp-stage", {
-501:         opacity: 0,
-502:         y: 14,
-503:         duration: 0.7,
-504:         ease: "power2.out",
-505:         clearProps: "transform,opacity",
-506:       });
-507:     }
-508:   }
-509: 
-510:   initAnimations();
-511: 
-512:   if (window.ScrollTrigger) {
-513:     window.addEventListener("load", () => window.ScrollTrigger?.refresh());
-514:     window.addEventListener("pageshow", () => window.ScrollTrigger?.refresh());
-515:   }
-516: })();
+263:   // =========================================================
+264:   // CALM SCROLL & ENTRANCE ANIMATIONS (GSAP + ScrollTrigger)
+265:   // =========================================================
+266:   function initAnimations() {
+267:     if (!canAnimate()) return;
+268:     const gsap = window.gsap;
+269:     if (window.ScrollTrigger) {
+270:       gsap.registerPlugin(window.ScrollTrigger);
+271:       window.ScrollTrigger.config({ ignoreMobileResize: true });
+272:     }
+273: 
+274:     function parseStartRatio(startStr) {
+275:       const m = typeof startStr === "string" ? startStr.match(/(\d+(?:\.\d+)?)%/) : null;
+276:       return m ? Number(m[1]) / 100 : 0.86;
+277:     }
+278: 
+279:     function setAnimatingClass(targets, active) {
+280:       gsap.utils.toArray(targets).forEach((el) => {
+281:         el?.classList?.toggle("gsap-animating", active);
+282:       });
+283:     }
+284: 
+285:     function attachBidirectionalScroll(triggerEl, tween, start = "top 86%") {
+286:       if (!window.ScrollTrigger || !triggerEl || !tween) return;
+287:       const startRatio = parseStartRatio(start);
+288:       const playIfPaused = () => {
+289:         if (tween.paused() && tween.progress() === 0) {
+290:           tween.restart(true);
+291:         }
+292:       };
+293: 
+294:       const initialRect = triggerEl.getBoundingClientRect();
+295:       const isCurrentlyVisible =
+296:         initialRect.top <= window.innerHeight * startRatio && initialRect.bottom > 0;
+297:       if (isCurrentlyVisible) {
+298:         tween.restart(true);
+299:       } else {
+300:         tween.pause(0);
+301:         setAnimatingClass(tween.targets(), false);
+302:       }
+303: 
+304:       window.ScrollTrigger.create({
+305:         trigger: triggerEl,
+306:         start,
+307:         end: "bottom top",
+308:         onEnter: playIfPaused,
+309:         onEnterBack: playIfPaused,
+310:         onLeave: () => {
+311:           tween.pause(0);
+312:           setAnimatingClass(tween.targets(), false);
+313:         },
+314:         onRefresh: (self) => {
+315:           if (self.isActive) {
+316:             playIfPaused();
+317:           }
+318:         },
+319:       });
+320:       window.ScrollTrigger.create({
+321:         trigger: triggerEl,
+322:         start: "top bottom",
+323:         onLeaveBack: () => {
+324:           const rect = triggerEl.getBoundingClientRect();
+325:           if (rect.top >= window.innerHeight) {
+326:             tween.pause(0);
+327:             setAnimatingClass(tween.targets(), false);
+328:           }
+329:         },
+330:       });
+331:     }
+332: 
+333:     function revealOnScroll(triggerElOrSelector, targetElOrSelector, vars = {}) {
+334:       const triggerEl =
+335:         typeof triggerElOrSelector === "string"
+336:           ? document.querySelector(triggerElOrSelector)
+337:           : triggerElOrSelector;
+338:       const targets = gsap.utils.toArray(targetElOrSelector);
+339:       if (!triggerEl || !targets.length) return;
+340:       const { start = "top 86%", onStart, onComplete, ...tweenVars } = vars;
+341:       const tween = gsap.from(targets, {
+342:         opacity: 0,
+343:         duration: 1.1,
+344:         ease: "power2.out",
+345:         paused: true,
+346:         ...tweenVars,
+347:         onStart: () => {
+348:           setAnimatingClass(targets, true);
+349:           onStart?.();
+350:         },
+351:         onComplete: () => {
+352:           setAnimatingClass(targets, false);
+353:           gsap.set(targets, { clearProps: "transform" });
+354:           onComplete?.();
+355:         },
+356:       });
+357:       attachBidirectionalScroll(triggerEl, tween, start);
+358:     }
+359: 
+360:     const heroEl = document.querySelector(".hero");
+361:     if (heroEl) {
+362:       gsap.from([".hero-subtitle", ".hero-title"], {
+363:         opacity: 0,
+364:         y: 22,
+365:         duration: 1.05,
+366:         stagger: 0.14,
+367:         ease: "power2.out",
+368:         clearProps: "transform,opacity",
+369:       });
+370:       if (document.querySelector(".hero-couple")) {
+371:         gsap.from(".hero-couple", {
+372:           opacity: 0,
+373:           y: 24,
+374:           xPercent: -50,
+375:           duration: 1.15,
+376:           delay: 0.15,
+377:           ease: "power2.out",
+378:           clearProps: "transform,opacity",
+379:         });
+380:       }
+381:     }
+382: 
+383:     revealOnScroll(".date-band", ".date-center", { y: 26, start: "top 90%" });
+384:     revealOnScroll(".date-band", ".dove--left", { x: -32, y: 10, duration: 1.2, start: "top 90%" });
+385:     revealOnScroll(".date-band", ".dove--right", { x: 32, y: 10, duration: 1.2, start: "top 90%" });
+386: 
+387:     revealOnScroll("#couple", "#couple .section-script-title", { y: 24 });
+388:     gsap.utils.toArray("#couple .couple-card").forEach((card, idx) => {
+389:       const frame = card.querySelector(".arch-frame");
+390:       const photo = card.querySelector(".couple-photo");
+391:       const textEls = card.querySelectorAll(".couple-name, .couple-parents");
+392:       if (frame) {
+393:         const frameTween = gsap.fromTo(
+394:           frame,
+395:           { clipPath: "inset(16% 0% 0% 0%)" },
+396:           {
+397:             clipPath: "inset(0% 0% 0% 0%)",
+398:             duration: 1.1,
+399:             delay: idx * 0.08,
+400:             ease: "power2.out",
+401:             paused: true,
+402:             onComplete: () => gsap.set(frame, { clearProps: "clipPath" }),
+403:           },
+404:         );
+405:         attachBidirectionalScroll(card, frameTween, "top 90%");
+406:       }
+407:       if (photo) {
+408:         revealOnScroll(card, photo, { scale: 1.05, duration: 1.2, delay: idx * 0.08, start: "top 90%" });
+409:       }
+410:       if (textEls.length) {
+411:         revealOnScroll(card, textEls, {
+412:           y: 20,
+413:           stagger: 0.1,
+414:           delay: 0.12 + idx * 0.08,
+415:           start: "top 90%",
+416:         });
+417:       }
+418:     });
+419: 
+420:     const quoteBand = document.querySelector(".quote-band");
+421:     const arabicQuote = document.querySelector(".arabic-quote");
+422:     if (quoteBand && arabicQuote) {
+423:       const quoteTween = gsap.fromTo(
+424:         arabicQuote,
+425:         { opacity: 0, y: 18, filter: "blur(4px)" },
+426:         {
+427:           opacity: 1,
+428:           y: 0,
+429:           filter: "blur(0px)",
+430:           duration: 1.1,
+431:           ease: "power2.out",
+432:           paused: true,
+433:           onStart: () => setAnimatingClass(arabicQuote, true),
+434:           onComplete: () => {
+435:             setAnimatingClass(arabicQuote, false);
+436:             gsap.set(arabicQuote, { clearProps: "transform,filter" });
+437:           },
+438:         },
+439:       );
+440:       attachBidirectionalScroll(quoteBand, quoteTween, "top 90%");
+441:     }
+442:     revealOnScroll(".quote-band", ".quote-translation", {
+443:       y: 20,
+444:       duration: 1.1,
+445:       delay: 0.22,
+446:       start: "top 90%",
+447:     });
+448: 
+449:     revealOnScroll("#gallery", "#gallery .section-script-title", { y: 24, start: "top 90%" });
+450:     gsap.utils.toArray("#gallery .gallery-row").forEach((row) => {
+451:       const items = row.querySelectorAll(".gallery-item");
+452:       const imgs = row.querySelectorAll(".gallery-item img");
+453:       if (items.length) {
+454:         const itemsTween = gsap.fromTo(
+455:           items,
+456:           { opacity: 0, y: 24, clipPath: "inset(12% 0% 0% 0%)" },
+457:           {
+458:             opacity: 1,
+459:             y: 0,
+460:             clipPath: "inset(0% 0% 0% 0%)",
+461:             stagger: 0.12,
+462:             duration: 1.1,
+463:             ease: "power2.out",
+464:             paused: true,
+465:             onStart: () => setAnimatingClass(items, true),
+466:             onComplete: () => {
+467:               setAnimatingClass(items, false);
+468:               gsap.set(items, { clearProps: "transform,clipPath" });
+469:             },
+470:           },
+471:         );
+472:         attachBidirectionalScroll(row, itemsTween, "top 90%");
+473:       }
+474:       if (imgs.length) {
+475:         const imgsTween = gsap.from(imgs, {
+476:           scale: 1.05,
+477:           stagger: 0.12,
+478:           duration: 1.15,
+479:           ease: "power2.out",
+480:           paused: true,
+481:           onStart: () => setAnimatingClass(imgs, true),
+482:           onComplete: () => {
+483:             setAnimatingClass(imgs, false);
+484:             gsap.set(imgs, { clearProps: "transform" });
+485:           },
+486:         });
+487:         attachBidirectionalScroll(row, imgsTween, "top 90%");
+488:       }
+489:     });
+490: 
+491:     gsap.utils.toArray("#schedule .schedule-card").forEach((card, idx) => {
+492:       const illus = card.querySelector(".schedule-illus");
+493:       const details = card.querySelectorAll(".schedule-title, .schedule-time, .btn-pill");
+494:       if (illus) {
+495:         revealOnScroll(card, illus, { y: 18, scale: 0.96, duration: 1.05, delay: idx * 0.08, start: "top 90%" });
+496:       }
+497:       if (details.length) {
+498:         revealOnScroll(card, details, {
+499:           y: 20,
+500:           stagger: 0.1,
+501:           delay: 0.14 + idx * 0.08,
+502:           duration: 1.0,
+503:           start: "top 90%",
+504:         });
+505:       }
+506:     });
+507: 
+508:     revealOnScroll("#rsvp", "#rsvp .rsvp-cta-visual", { x: -22, y: 20, duration: 1.1, start: "top 90%" });
+509:     revealOnScroll("#rsvp", "#rsvp .rsvp-cta-copy", {
+510:       x: 22,
+511:       y: 20,
+512:       duration: 1.1,
+513:       delay: 0.1,
+514:       start: "top 90%",
+515:     });
+516: 
+517:     revealOnScroll("#gift", "#gift .gift-title", { y: 20, start: "top 90%" });
+518:     revealOnScroll("#gift", "#gift .gift-dove", { y: -16, duration: 1.1, start: "top 90%" });
+519:     revealOnScroll("#gift", "#gift .envelope-btn", {
+520:       y: 22,
+521:       scale: 0.94,
+522:       duration: 1.05,
+523:       delay: 0.12,
+524:       start: "top 90%",
+525:     });
+526:     revealOnScroll("#gift", "#gift .gift-message", {
+527:       y: 18,
+528:       duration: 1.05,
+529:       delay: 0.2,
+530:       start: "top 90%",
+531:     });
+532: 
+533:     revealOnScroll(".closing-section", ".closing-text", { y: 20, start: "top 92%" });
+534:     revealOnScroll(".closing-section", ".closing-names", {
+535:       y: 20,
+536:       scale: 0.96,
+537:       delay: 0.12,
+538:       start: "top 92%",
+539:     });
+540:     revealOnScroll(".closing-section", ".closing-dove--left", { x: -24, y: 8, start: "top 92%" });
+541:     revealOnScroll(".closing-section", ".closing-dove--right", { x: 24, y: 8, start: "top 92%" });
+542: 
+543:     gsap.utils.toArray(".floral-corner").forEach((floral) => {
+544:       const floralTween = gsap.fromTo(
+545:         floral,
+546:         { opacity: 0 },
+547:         {
+548:           opacity: 1,
+549:           duration: 1.1,
+550:           ease: "power2.out",
+551:           paused: true,
+552:         },
+553:       );
+554:       attachBidirectionalScroll(floral.parentElement || floral, floralTween, "top 92%");
+555:     });
+556: 
+557:     if (document.querySelector(".subpage-gift-stage")) {
+558:       gsap.from(".subpage-gift-stage", {
+559:         opacity: 0,
+560:         y: 14,
+561:         duration: 0.7,
+562:         ease: "power2.out",
+563:         clearProps: "transform,opacity",
+564:       });
+565:     }
+566:     if (document.querySelector(".subpage-rsvp-stage")) {
+567:       gsap.from(".subpage-rsvp-stage", {
+568:         opacity: 0,
+569:         y: 14,
+570:         duration: 0.7,
+571:         ease: "power2.out",
+572:         clearProps: "transform,opacity",
+573:       });
+574:     }
+575:   }
+576: 
+577:   initAnimations();
+578: 
+579:   if (window.ScrollTrigger) {
+580:     let refreshTimer = null;
+581:     const scheduleRefresh = () => {
+582:       clearTimeout(refreshTimer);
+583:       refreshTimer = setTimeout(() => {
+584:         window.ScrollTrigger?.refresh();
+585:       }, 150);
+586:     };
+587: 
+588:     document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+589:       if (!img.complete) {
+590:         img.addEventListener("load", scheduleRefresh, { once: true });
+591:       }
+592:     });
+593: 
+594:     window.addEventListener("load", () => window.ScrollTrigger?.refresh());
+595:     window.addEventListener("pageshow", () => window.ScrollTrigger?.refresh());
+596:   }
+597: })();
 ```
-
 ---
 
 ## 2. Aturan CSS di `styles.css` yang Mengatur Elemen Target Animasi
 
 > Catatan hasil pemindaian: properti `clip-path` dan `will-change` **tidak ada (0 kemunculan)** di `styles.css`. Seluruh aturan terkait `transform`, `scaleX`, `scaleY`, `opacity`, `filter`, `transition`, `svh`, dan `@media (prefers-reduced-motion: reduce)` tercantum utuh di bawah ini.
 
-### 2.1 Hero, Date Band, & Floral Corner (`styles.css:107-228`)
+### 2.0 `.page` & `.gsap-animating` (`styles.css:84-93`)
+```css
+84: .page {
+85:   width: 100%;
+86:   margin: 0 auto;
+87:   background-color: var(--surface-display);
+88:   overflow-x: clip;
+89: }
+90: 
+91: .gsap-animating {
+92:   transition: none !important;
+93: }
+```
+
+### 2.1 Hero, Date Band, & Floral Corner (`styles.css:111-232`)
 ```css
 107: .hero {
 108:   position: relative;
@@ -904,18 +998,16 @@ Dokumen ini berisi cuplikan kode asli (*verbatim*) beserta nomor baris untuk sel
 220:   <script src="./app.js" defer></script>
 ```
 
-**`gift.html:91-93`**
+**`gift.html:91-92`**
 ```html
 91:   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-92:   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
-93:   <script src="./app.js" defer></script>
+92:   <script src="./app.js" defer></script>
 ```
 
-**`rsvp.html:116-118`**
+**`rsvp.html:116-117`**
 ```html
 116:   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-117:   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
-118:   <script src="./app.js" defer></script>
+117:   <script src="./app.js" defer></script>
 ```
 
 ### 3.2 Daftar Semua Class/ID Elemen Target GSAP & Keberadaannya

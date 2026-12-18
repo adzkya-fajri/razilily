@@ -43,6 +43,11 @@
 
   function closeModal(modal) {
     if (!modal) return;
+    if (window.gsap) {
+      window.gsap.killTweensOf(modal);
+      const img = modal.querySelector(".lightbox-img");
+      if (img) window.gsap.killTweensOf(img);
+    }
     modal.hidden = true;
     document.body.style.overflow = "";
   }
@@ -86,7 +91,16 @@
           window.gsap.fromTo(
             tab,
             { scale: 0.96 },
-            { scale: 1, duration: 0.28, ease: "power2.out", clearProps: "transform" },
+            {
+              scale: 1,
+              duration: 0.28,
+              ease: "power2.out",
+              onStart: () => tab.classList.add("gsap-animating"),
+              onComplete: () => {
+                tab.classList.remove("gsap-animating");
+                window.gsap.set(tab, { clearProps: "transform" });
+              },
+            },
           );
         }
         setGiftView(tab.dataset.giftTab, true);
@@ -257,28 +271,56 @@
       window.ScrollTrigger.config({ ignoreMobileResize: true });
     }
 
+    function parseStartRatio(startStr) {
+      const m = typeof startStr === "string" ? startStr.match(/(\d+(?:\.\d+)?)%/) : null;
+      return m ? Number(m[1]) / 100 : 0.86;
+    }
+
+    function setAnimatingClass(targets, active) {
+      gsap.utils.toArray(targets).forEach((el) => {
+        el?.classList?.toggle("gsap-animating", active);
+      });
+    }
+
     function attachBidirectionalScroll(triggerEl, tween, start = "top 86%") {
       if (!window.ScrollTrigger || !triggerEl || !tween) return;
+      const startRatio = parseStartRatio(start);
       const initialRect = triggerEl.getBoundingClientRect();
       const isCurrentlyVisible =
-        initialRect.top <= window.innerHeight * 0.9 && initialRect.bottom > 0;
+        initialRect.top <= window.innerHeight * startRatio && initialRect.bottom > 0;
       if (isCurrentlyVisible) {
         tween.progress(1);
+        setAnimatingClass(tween.targets(), false);
       } else {
         tween.pause(0);
+        setAnimatingClass(tween.targets(), false);
       }
 
       window.ScrollTrigger.create({
         trigger: triggerEl,
         start,
         end: "bottom top",
-        onEnter: () => tween.restart(),
-        onEnterBack: () => tween.restart(),
-        onLeave: () => tween.pause(0),
+        onEnter: () => {
+          if (!tween.isActive() && tween.progress() === 0) {
+            tween.restart();
+          }
+        },
+        onEnterBack: () => {
+          if (!tween.isActive() && tween.progress() === 0) {
+            tween.restart();
+          }
+        },
+        onLeave: () => {
+          tween.pause(0);
+          setAnimatingClass(tween.targets(), false);
+        },
         onRefresh: (self) => {
-          const rect = triggerEl.getBoundingClientRect();
-          if (self.isActive || (rect.top <= window.innerHeight * 0.9 && rect.bottom > 0)) {
-            tween.progress(1);
+          if (!tween.isActive() && tween.progress() === 0) {
+            const rect = triggerEl.getBoundingClientRect();
+            if (self.isActive || (rect.top <= window.innerHeight * startRatio && rect.bottom > 0)) {
+              tween.progress(1);
+              setAnimatingClass(tween.targets(), false);
+            }
           }
         },
       });
@@ -289,6 +331,7 @@
           const rect = triggerEl.getBoundingClientRect();
           if (rect.top >= window.innerHeight) {
             tween.pause(0);
+            setAnimatingClass(tween.targets(), false);
           }
         },
       });
@@ -301,12 +344,21 @@
           : triggerElOrSelector;
       const targets = gsap.utils.toArray(targetElOrSelector);
       if (!triggerEl || !targets.length) return;
-      const { start = "top 86%", ...tweenVars } = vars;
+      const { start = "top 86%", onStart, onComplete, ...tweenVars } = vars;
       const tween = gsap.from(targets, {
         opacity: 0,
         duration: 0.95,
         ease: "power3.out",
         ...tweenVars,
+        onStart: () => {
+          setAnimatingClass(targets, true);
+          onStart?.();
+        },
+        onComplete: () => {
+          setAnimatingClass(targets, false);
+          gsap.set(targets, { clearProps: "transform" });
+          onComplete?.();
+        },
       });
       attachBidirectionalScroll(triggerEl, tween, start);
     }
@@ -381,6 +433,11 @@
           filter: "blur(0px)",
           duration: 1.0,
           ease: "power2.out",
+          onStart: () => setAnimatingClass(arabicQuote, true),
+          onComplete: () => {
+            setAnimatingClass(arabicQuote, false);
+            gsap.set(arabicQuote, { clearProps: "transform,filter" });
+          },
         },
       );
       attachBidirectionalScroll(quoteBand, quoteTween, "top 86%");
@@ -407,6 +464,11 @@
             stagger: 0.12,
             duration: 0.95,
             ease: "power3.out",
+            onStart: () => setAnimatingClass(items, true),
+            onComplete: () => {
+              setAnimatingClass(items, false);
+              gsap.set(items, { clearProps: "transform,clipPath" });
+            },
           },
         );
         attachBidirectionalScroll(row, itemsTween, "top 86%");
@@ -417,6 +479,11 @@
           stagger: 0.12,
           duration: 1.05,
           ease: "power3.out",
+          onStart: () => setAnimatingClass(imgs, true),
+          onComplete: () => {
+            setAnimatingClass(imgs, false);
+            gsap.set(imgs, { clearProps: "transform" });
+          },
         });
         attachBidirectionalScroll(row, imgsTween, "top 86%");
       }
@@ -510,6 +577,20 @@
   initAnimations();
 
   if (window.ScrollTrigger) {
+    let refreshTimer = null;
+    const scheduleRefresh = () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        window.ScrollTrigger?.refresh();
+      }, 150);
+    };
+
+    document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+      if (!img.complete) {
+        img.addEventListener("load", scheduleRefresh, { once: true });
+      }
+    });
+
     window.addEventListener("load", () => window.ScrollTrigger?.refresh());
     window.addEventListener("pageshow", () => window.ScrollTrigger?.refresh());
   }

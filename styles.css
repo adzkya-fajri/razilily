@@ -85,7 +85,11 @@ button {
   width: 100%;
   margin: 0 auto;
   background-color: var(--surface-display);
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+.gsap-animating {
+  transition: none !important;
 }
 
 .container {

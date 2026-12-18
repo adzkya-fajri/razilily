@@ -250,13 +250,20 @@ describe("Wedding RSVP API, QR Check-in & Admin Auth", () => {
     assert.equal(delRes.status, 200);
   });
 
-  it("Public wedding pages include GSAP and ScrollTrigger CDN scripts before app.js", async () => {
-    for (const p of ["/", "/gift.html", "/rsvp.html"]) {
+  it("Public wedding pages include GSAP CDN scripts before app.js (ScrollTrigger on index only)", async () => {
+    const indexRes = await fetch(`${baseUrl}/`);
+    assert.equal(indexRes.status, 200);
+    const indexHtml = await indexRes.text();
+    assert.match(indexHtml, /gsap@3\.12\.7\/dist\/gsap\.min\.js/);
+    assert.match(indexHtml, /gsap@3\.12\.7\/dist\/ScrollTrigger\.min\.js/);
+    assert.match(indexHtml, /\.\/app\.js/);
+
+    for (const p of ["/gift.html", "/rsvp.html"]) {
       const res = await fetch(`${baseUrl}${p}`);
       assert.equal(res.status, 200);
       const html = await res.text();
       assert.match(html, /gsap@3\.12\.7\/dist\/gsap\.min\.js/);
-      assert.match(html, /gsap@3\.12\.7\/dist\/ScrollTrigger\.min\.js/);
+      assert.doesNotMatch(html, /ScrollTrigger\.min\.js/);
       assert.match(html, /\.\/app\.js/);
     }
   });

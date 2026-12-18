@@ -282,15 +282,20 @@
       });
     }
 
-    function attachBidirectionalScroll(triggerEl, tween, start = "top 90%") {
+    function attachBidirectionalScroll(triggerEl, tween, start = "top 86%") {
       if (!window.ScrollTrigger || !triggerEl || !tween) return;
       const startRatio = parseStartRatio(start);
+      const playIfPaused = () => {
+        if (tween.paused() && tween.progress() === 0) {
+          tween.restart(true);
+        }
+      };
+
       const initialRect = triggerEl.getBoundingClientRect();
       const isCurrentlyVisible =
         initialRect.top <= window.innerHeight * startRatio && initialRect.bottom > 0;
       if (isCurrentlyVisible) {
-        tween.progress(1);
-        setAnimatingClass(tween.targets(), false);
+        tween.restart(true);
       } else {
         tween.pause(0);
         setAnimatingClass(tween.targets(), false);
@@ -300,29 +305,15 @@
         trigger: triggerEl,
         start,
         end: "bottom top",
-        onEnter: () => {
-          if (!tween.isActive() && tween.progress() === 0) {
-            tween.restart();
-          }
-        },
-        onEnterBack: () => {
-          if (!tween.isActive() && tween.progress() === 0) {
-            tween.restart();
-          }
-        },
+        onEnter: playIfPaused,
+        onEnterBack: playIfPaused,
         onLeave: () => {
           tween.pause(0);
           setAnimatingClass(tween.targets(), false);
         },
         onRefresh: (self) => {
-          if (!tween.isActive() && tween.progress() === 0) {
-            const rect = triggerEl.getBoundingClientRect();
-            if (rect.top < 0 && rect.bottom > 0) {
-              tween.progress(1);
-              setAnimatingClass(tween.targets(), false);
-            } else if (self.isActive || (rect.top <= window.innerHeight * startRatio && rect.bottom > 0)) {
-              tween.restart();
-            }
+          if (self.isActive) {
+            playIfPaused();
           }
         },
       });
@@ -346,11 +337,12 @@
           : triggerElOrSelector;
       const targets = gsap.utils.toArray(targetElOrSelector);
       if (!triggerEl || !targets.length) return;
-      const { start = "top 90%", onStart, onComplete, ...tweenVars } = vars;
+      const { start = "top 86%", onStart, onComplete, ...tweenVars } = vars;
       const tween = gsap.from(targets, {
         opacity: 0,
         duration: 1.1,
         ease: "power2.out",
+        paused: true,
         ...tweenVars,
         onStart: () => {
           setAnimatingClass(targets, true);
@@ -406,6 +398,8 @@
             duration: 1.1,
             delay: idx * 0.08,
             ease: "power2.out",
+            paused: true,
+            onComplete: () => gsap.set(frame, { clearProps: "clipPath" }),
           },
         );
         attachBidirectionalScroll(card, frameTween, "top 90%");
@@ -435,6 +429,7 @@
           filter: "blur(0px)",
           duration: 1.1,
           ease: "power2.out",
+          paused: true,
           onStart: () => setAnimatingClass(arabicQuote, true),
           onComplete: () => {
             setAnimatingClass(arabicQuote, false);
@@ -466,6 +461,7 @@
             stagger: 0.12,
             duration: 1.1,
             ease: "power2.out",
+            paused: true,
             onStart: () => setAnimatingClass(items, true),
             onComplete: () => {
               setAnimatingClass(items, false);
@@ -481,6 +477,7 @@
           stagger: 0.12,
           duration: 1.15,
           ease: "power2.out",
+          paused: true,
           onStart: () => setAnimatingClass(imgs, true),
           onComplete: () => {
             setAnimatingClass(imgs, false);
@@ -551,6 +548,7 @@
           opacity: 1,
           duration: 1.1,
           ease: "power2.out",
+          paused: true,
         },
       );
       attachBidirectionalScroll(floral.parentElement || floral, floralTween, "top 92%");

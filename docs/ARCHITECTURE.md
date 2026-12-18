@@ -37,9 +37,9 @@ Seluruh logika interaktif undangan dibungkus dalam IIFE (`(() => { ... })()`) de
 4. **Gallery Lightbox**:
    - Tombol dengan `[data-lightbox]` membuka `#lightboxModal` dengan gambar yang diklik.
 5. **Animasi Scroll & Transisi (`initAnimations` via GSAP 3.12.7 + ScrollTrigger CDN)**:
-   - `index.html`, `gift.html`, dan `rsvp.html` memuat `gsap.min.js` dan `ScrollTrigger.min.js` (`defer`) sebelum `app.js`.
-   - Menggunakan prinsip *progressive enhancement*: elemen tidak disembunyikan di CSS; `initAnimations()` hanya berjalan bila `window.gsap` tersedia dan `prefers-reduced-motion: reduce` tidak aktif (diperkuat guard CSS `@media (prefers-reduced-motion: reduce)` di `styles.css`).
-   - Memicu animasi satu kali (`once: true`, `clearProps: "transform,opacity"`) untuk Hero, Date & Location, Couple, Quote/Doa, Gallery, Schedule, RSVP CTA, Wedding Gift, Footer, sub-halaman Gift/RSVP, serta transisi halus saat membuka lightbox, mengganti tab Gift, dan menampilkan kartu sukses RSVP.
+   - `index.html` memuat `gsap.min.js` dan `ScrollTrigger.min.js` (`defer`) sebelum `app.js`, sedangkan `gift.html` dan `rsvp.html` hanya memuat `gsap.min.js` (`defer`) karena tidak memakai `ScrollTrigger`.
+   - Menggunakan prinsip *progressive enhancement*: elemen tidak disembunyikan di CSS; `initAnimations()` hanya berjalan bila `window.gsap` tersedia dan `prefers-reduced-motion: reduce` tidak aktif (diperkuat guard CSS `@media (prefers-reduced-motion: reduce)` dan `.gsap-animating { transition: none !important; }` di `styles.css`).
+   - Seluruh tween scroll dibuat `paused: true` dan dikontrol dua arah oleh `attachBidirectionalScroll()` melalui `playIfPaused()` (`tween.restart(true)` saat `tween.paused() && tween.progress() === 0`, tanpa `tween.progress(1)` di `onRefresh`), dengan `clearProps: "transform"` di `onComplete` agar efek `:hover`/`:active` CSS tetap aktif, serta listener `load` ter-debounce (150ms) untuk `img[loading="lazy"]` yang memanggil `ScrollTrigger.refresh()`.
 
 ---
 

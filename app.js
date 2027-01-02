@@ -4,9 +4,10 @@
 
   let toastTimer = null;
 
-  const prefersReducedMotion =
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-  const canAnimate = () => Boolean(!prefersReducedMotion && window.gsap);
+  const reducedMotionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const prefersReducedMotion = () => reducedMotionQuery?.matches ?? false;
+  const canAnimate = () => Boolean(!prefersReducedMotion() && window.gsap);
+  let lastFocusedEl = null;
 
   function showToast(message) {
     if (!toastEl) return;
@@ -20,8 +21,14 @@
 
   function openModal(modal) {
     if (!modal) return;
+    lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
     modal.hidden = false;
     document.body.style.overflow = "hidden";
+    modal.querySelector("#closeLightboxBtn")?.focus({ preventScroll: true });
     if (canAnimate()) {
       window.gsap.killTweensOf(modal);
       window.gsap.fromTo(
@@ -43,13 +50,19 @@
 
   function closeModal(modal) {
     if (!modal) return;
+    const img = modal.querySelector(".lightbox-img");
     if (window.gsap) {
       window.gsap.killTweensOf(modal);
-      const img = modal.querySelector(".lightbox-img");
       if (img) window.gsap.killTweensOf(img);
     }
     modal.hidden = true;
+    if (img) img.removeAttribute("src");
     document.body.style.overflow = "";
+    document.body.style.paddingRight = "";
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+      lastFocusedEl.focus({ preventScroll: true });
+    }
+    lastFocusedEl = null;
   }
 
   // =========================================================
@@ -228,6 +241,11 @@
 
     if (rsvpAnotherBtn && rsvpSuccessCard) {
       rsvpAnotherBtn.addEventListener("click", () => {
+        if (window.gsap) {
+          window.gsap.killTweensOf(rsvpSuccessCard);
+        }
+        rsvpError.hidden = true;
+        rsvpError.textContent = "";
         rsvpSuccessCard.hidden = true;
         rsvpForm.hidden = false;
       });
@@ -246,8 +264,25 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !lightboxModal.hidden) {
+      if (lightboxModal.hidden) return;
+      if (e.key === "Escape") {
         closeModal(lightboxModal);
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = lightboxModal.querySelectorAll(
+          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
 
@@ -290,7 +325,7 @@
       const startRatio = parseStartRatio(start);
       const playIfPaused = () => {
         if (tween.paused() && tween.progress() === 0) {
-          tween.restart(true);
+          tween.restart(false);
         }
       };
 
@@ -404,7 +439,11 @@
             delay: idx * 0.08,
             ease: "power2.out",
             paused: true,
-            onComplete: () => gsap.set(frame, { clearProps: "clipPath" }),
+            onStart: () => setAnimatingClass(frame, true),
+            onComplete: () => {
+              setAnimatingClass(frame, false);
+              gsap.set(frame, { clearProps: "clipPath" });
+            },
           },
         );
         attachBidirectionalScroll(card, frameTween, "top 90%");
@@ -593,6 +632,7 @@
     document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
       if (!img.complete) {
         img.addEventListener("load", scheduleRefresh, { once: true });
+        img.addEventListener("error", scheduleRefresh, { once: true });
       }
     });
 

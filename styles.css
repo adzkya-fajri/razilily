@@ -16,7 +16,7 @@
   --text-primary: #060505;
   --text-secondary: #333333;
   --text-warm-dark: #544848;
-  --text-muted: #8b8b8b;
+  --text-muted: #595959;
 
   /* Typography */
   --font-script: "Rochester", cursive;
@@ -74,6 +74,7 @@ body {
 img {
   display: block;
   max-width: 100%;
+  height: auto;
 }
 
 button {
@@ -177,13 +178,6 @@ button {
   font-weight: 400;
   line-height: 1.15;
   color: var(--text-black);
-}
-
-.hero-crest {
-  width: clamp(140px, calc(102.4px + 9.55vw), 240px);
-  margin-top: var(--space-8);
-  opacity: 0.92;
-  pointer-events: none;
 }
 
 /* =========================================================
@@ -454,26 +448,6 @@ button {
   transform: scaleY(-1);
 }
 
-.lace-border {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-  object-position: top center;
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-.lace-border--top {
-  top: 0;
-}
-
-.lace-border--bottom {
-  bottom: 0;
-  transform: scaleY(-1);
-}
-
 .schedule-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 420px));
@@ -542,8 +516,9 @@ button {
 .btn-pill:focus-visible,
 .envelope-btn:focus-visible,
 .gallery-item:focus-visible,
-.method-tab:focus-visible,
-.modal-back-btn:focus-visible {
+.wood-method-btn:focus-visible,
+.wood-back-btn:focus-visible,
+.lightbox-close:focus-visible {
   outline: 3px solid var(--brand-accent);
   outline-offset: 3px;
 }
@@ -730,70 +705,6 @@ button {
   display: none;
 }
 
-.modal-card {
-  position: relative;
-  width: 100%;
-  max-width: 680px;
-  max-height: 90vh;
-  overflow-y: auto;
-  border-radius: var(--radius-lg);
-  padding: var(--space-8);
-  box-shadow: var(--shadow-floating);
-}
-
-.modal-card--figma {
-  max-width: 1080px;
-  min-height: clamp(460px, calc(377.4px + 21.01vw), 680px);
-  padding: clamp(56px, calc(39.5px + 4.20vw), 100px) clamp(16px, calc(-2px + 4.58vw), 64px) clamp(24px, calc(15px + 2.29vw), 48px);
-  background-color: var(--surface-display);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.modal-ornament {
-  position: absolute;
-  pointer-events: none;
-  z-index: 1;
-  mix-blend-mode: multiply;
-}
-
-.modal-ornament--tl {
-  top: -24px;
-  left: -24px;
-  width: clamp(96px, calc(42px + 13.75vw), 240px);
-  transform: scaleY(-1);
-}
-
-.modal-ornament--tc {
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(220px, calc(107.4px + 28.65vw), 520px);
-}
-
-.modal-ornament--tr {
-  top: -24px;
-  right: -24px;
-  width: clamp(96px, calc(42px + 13.75vw), 240px);
-  transform: scale(-1, -1);
-}
-
-.modal-ornament--bl {
-  bottom: 0;
-  left: 0;
-  width: clamp(100px, calc(40px + 15.28vw), 260px);
-  transform: scaleX(-1);
-}
-
-.modal-ornament--br {
-  bottom: 0;
-  right: 0;
-  width: clamp(100px, calc(40px + 15.28vw), 260px);
-}
-
 /* Gift Stage (desktop gift1 / gift2 / gift3) */
 .gift-stage {
   position: relative;
@@ -969,14 +880,6 @@ button {
   color: var(--text-black);
 }
 
-.modal-footer-action {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: center;
-  margin-top: var(--space-6);
-}
-
 .wood-back-btn {
   position: relative;
   border: 0;
@@ -1008,28 +911,6 @@ button {
 }
 
 /* RSVP Stage (desktop RSVP 174:1933) */
-.modal-card--rsvp {
-  justify-content: center;
-}
-
-.rsvp-dove-side {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: clamp(90px, calc(48.7px + 10.51vw), 200px);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.rsvp-dove-side--left {
-  left: 36px;
-}
-
-.rsvp-dove-side--right {
-  right: 36px;
-  transform: translateY(-50%) scaleX(-1);
-}
-
 .rsvp-stage {
   position: relative;
   z-index: 2;
@@ -1099,7 +980,8 @@ button {
 }
 
 .form-control:focus {
-  outline: none;
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 1px;
   border-color: var(--brand-primary);
 }
 
@@ -1129,47 +1011,6 @@ button {
   display: flex;
   justify-content: center;
   margin-top: var(--space-2);
-}
-
-.wishes-preview {
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border-input);
-}
-
-.wishes-title {
-  margin: 0 0 var(--space-3);
-  font-size: 22px;
-  color: var(--brand-primary);
-}
-
-.wishes-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.wish-item {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--surface-white);
-  border: 1px solid var(--surface-input);
-}
-
-.wish-meta {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--brand-primary);
-  margin-bottom: var(--space-1);
-}
-
-.wish-text {
-  margin: 0;
-  font-size: 18px;
-  color: var(--text-secondary);
 }
 
 /* Lightbox */
@@ -1386,16 +1227,6 @@ button {
   margin-top: clamp(8px, 1.4svh, 18px);
 }
 
-.subpage-couple-tag {
-  margin: 0 0 4px;
-  text-align: center;
-  font-family: var(--font-serif);
-  font-size: clamp(13px, calc(12px + 0.28vw), 16px);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--brand-primary);
-}
-
 .subpage-footer-action {
   display: flex;
   justify-content: center;
@@ -1436,9 +1267,6 @@ button {
     background-size: 100% 100%;
     background-position: center;
   }
-  .rsvp-dove-side {
-    display: none;
-  }
 }
 
 @media (max-width: 720px) {
@@ -1456,10 +1284,6 @@ button {
 }
 
 @media (max-width: 768px) {
-  body {
-    overflow-x: hidden;
-  }
-
   /* Screen 1: Hero + Date Band = 100svh (no peeking of next section) */
   .hero {
     height: 76svh;

@@ -35,11 +35,11 @@
                 <form id="adminLoginForm">
                     <div class="mb-3">
                         <label for="loginUsername" class="form-label fw-bold">Username</label>
-                        <input type="text" id="loginUsername" class="form-control" placeholder="razi_lily" required />
+                        <input type="text" id="loginUsername" class="form-control" placeholder="razi_lily" autocomplete="username" required />
                     </div>
                     <div class="mb-3">
                         <label for="loginPassword" class="form-label fw-bold">Password</label>
-                        <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required />
+                        <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" autocomplete="current-password" required />
                     </div>
                     <div id="loginError" class="alert alert-danger py-2 d-none" role="alert"></div>
                     <button type="submit" class="btn btn-wedding-primary w-100 py-2">Masuk ke Dashboard</button>
@@ -153,18 +153,19 @@
                         class="form-control form-control-sm"
                         style="width: 220px;"
                         placeholder="Cari nama atau ucapan..."
+                        aria-label="Cari nama atau ucapan tamu"
                     />
-                    <select id="attendanceFilter" class="form-select form-select-sm" style="width: 150px;">
+                    <select id="attendanceFilter" class="form-select form-select-sm" style="width: 150px;" aria-label="Filter kehadiran">
                         <option value="">Semua Kehadiran</option>
                         <option value="Hadir">Hadir</option>
                         <option value="Tidak Hadir">Tidak Hadir</option>
                     </select>
-                    <select id="checkedInFilter" class="form-select form-select-sm" style="width: 155px;">
+                    <select id="checkedInFilter" class="form-select form-select-sm" style="width: 155px;" aria-label="Filter status check-in">
                         <option value="">Semua Check-in</option>
                         <option value="1">Sudah Hadir</option>
                         <option value="0">Belum Hadir</option>
                     </select>
-                    <select id="statusFilter" class="form-select form-select-sm" style="width: 130px;">
+                    <select id="statusFilter" class="form-select form-select-sm" style="width: 130px;" aria-label="Filter arsip RSVP">
                         <option value="active">Aktif</option>
                         <option value="archived">Arsip</option>
                     </select>

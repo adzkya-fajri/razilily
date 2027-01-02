@@ -39,13 +39,19 @@ let scanCanvasEl = null;
 let scanRafId = null;
 let isScannerPaused = false;
 let isProcessingScan = false;
+let scanSessionId = 0;
+let activeRsvpController = null;
+let rsvpRequestSeq = 0;
 
 function setAuthenticatedUI(isAuth, user = null) {
-  loginGate.classList.toggle("d-none", isAuth);
-  dashboardContent.classList.toggle("d-none", !isAuth);
-  dashboardActions.classList.toggle("d-none", !isAuth);
-  logoutBtn.classList.toggle("d-none", !isAuth);
-  if (user?.displayName) {
+  if (!isAuth && mediaStream) {
+    stopQrScanner();
+  }
+  loginGate?.classList.toggle("d-none", isAuth);
+  dashboardContent?.classList.toggle("d-none", !isAuth);
+  dashboardActions?.classList.toggle("d-none", !isAuth);
+  logoutBtn?.classList.toggle("d-none", !isAuth);
+  if (user?.displayName && adminDisplayName) {
     adminDisplayName.textContent = user.displayName;
   }
 }
@@ -108,34 +114,45 @@ function renderCharts(stats) {
     },
   });
 
+  const attending = stats.attendingResponses || 0;
+  const notAttending = stats.notAttendingResponses || 0;
+  const hasRatioData = attending + notAttending > 0;
+
   if (ratioChart) ratioChart.destroy();
   ratioChart = new Chart(ratioCanvas, {
     type: "doughnut",
     data: {
-      labels: ["Hadir", "Tidak Hadir"],
+      labels: hasRatioData ? ["Hadir", "Tidak Hadir"] : ["Belum ada data"],
       datasets: [
         {
-          data: [stats.attendingResponses || 0, stats.notAttendingResponses || 0],
-          backgroundColor: ["#6b3e22", "#d9d9d9"],
+          data: hasRatioData ? [attending, notAttending] : [1],
+          backgroundColor: hasRatioData ? ["#6b3e22", "#d9d9d9"] : ["#ececec"],
           borderWidth: 0,
         },
       ],
     },
     options: {
       responsive: true,
-      plugins: { legend: { position: "bottom" } },
+      plugins: {
+        legend: { position: "bottom" },
+        tooltip: { enabled: hasRatioData },
+      },
     },
   });
 }
 
 async function loadStats() {
   const stats = await fetchJson("/api/admin/stats");
-  document.getElementById("kpiTotalResponses").textContent = stats.totalResponses;
-  document.getElementById("kpiAttending").textContent = stats.attendingResponses;
-  document.getElementById("kpiTotalGuests").textContent = stats.totalGuestsCount;
-  document.getElementById("kpiNotAttending").textContent = stats.notAttendingResponses;
+  const totalEl = document.getElementById("kpiTotalResponses");
+  const attendingEl = document.getElementById("kpiAttending");
+  const totalGuestsEl = document.getElementById("kpiTotalGuests");
+  const notAttendingEl = document.getElementById("kpiNotAttending");
   const checkedInEl = document.getElementById("kpiCheckedIn");
   const checkedInGuestsEl = document.getElementById("kpiCheckedInGuests");
+  if (totalEl) totalEl.textContent = stats.totalResponses;
+  if (attendingEl) attendingEl.textContent = stats.attendingResponses;
+  if (totalGuestsEl) totalGuestsEl.textContent = stats.totalGuestsCount;
+  if (notAttendingEl) notAttendingEl.textContent = stats.notAttendingResponses;
   if (checkedInEl) checkedInEl.textContent = stats.totalCheckedIn ?? 0;
   if (checkedInGuestsEl) {
     checkedInGuestsEl.textContent = `${stats.totalCheckedInGuests ?? 0} tamu hadir`;
@@ -162,35 +179,81 @@ function createActionButton(label, cls, onClick) {
   btn.type = "button";
   btn.className = `btn btn-sm ${cls}`;
   btn.textContent = label;
-  btn.addEventListener("click", onClick);
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    try {
+      await onClick(btn);
+    } catch (err) {
+      if (err?.status === 401) {
+        setAuthenticatedUI(false);
+      } else {
+        showScanResult("danger", "Aksi Gagal", err?.message || "Terjadi kesalahan saat memproses permintaan.", "");
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  });
   return btn;
 }
 
+function renderTableNotice(message, className = "text-center text-muted py-4") {
+  if (!tableBody) return;
+  tableBody.innerHTML = "";
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = 7;
+  td.className = className;
+  td.textContent = message;
+  tr.appendChild(td);
+  tableBody.appendChild(tr);
+}
+
 async function loadRsvps() {
+  if (activeRsvpController) {
+    activeRsvpController.abort();
+  }
+  const controller = new AbortController();
+  activeRsvpController = controller;
+  const reqId = ++rsvpRequestSeq;
+
   const params = new URLSearchParams({
     page: String(currentPage),
     limit: "15",
-    status: statusFilter.value,
+    status: statusFilter?.value || "active",
   });
-  if (searchInput.value.trim()) params.set("search", searchInput.value.trim());
-  if (attendanceFilter.value) params.set("attendance", attendanceFilter.value);
-  if (checkedInFilter?.value !== "") params.set("checked_in", checkedInFilter.value);
+  if (searchInput?.value.trim()) params.set("search", searchInput.value.trim());
+  if (attendanceFilter?.value) params.set("attendance", attendanceFilter.value);
+  if (checkedInFilter && checkedInFilter.value !== "") {
+    params.set("checked_in", checkedInFilter.value);
+  }
 
-  const data = await fetchJson(`/api/admin/rsvps?${params.toString()}`);
+  let data;
+  try {
+    data = await fetchJson(`/api/admin/rsvps?${params.toString()}`, {
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (err?.name === "AbortError" || reqId !== rsvpRequestSeq) return;
+    if (err?.status === 401) {
+      setAuthenticatedUI(false);
+      return;
+    }
+    renderTableNotice(err?.message || "Gagal memuat data RSVP.", "text-center text-danger py-4");
+    return;
+  }
+
+  if (reqId !== rsvpRequestSeq) return;
   totalPages = data.totalPages;
-  paginationInfo.textContent = `Halaman ${data.page} dari ${data.totalPages} (${data.total} data)`;
-  prevPageBtn.disabled = data.page <= 1;
-  nextPageBtn.disabled = data.page >= data.totalPages;
+  if (paginationInfo) {
+    paginationInfo.textContent = `Halaman ${data.page} dari ${data.totalPages} (${data.total} data)`;
+  }
+  if (prevPageBtn) prevPageBtn.disabled = data.page <= 1;
+  if (nextPageBtn) nextPageBtn.disabled = data.page >= data.totalPages;
 
+  if (!tableBody) return;
   tableBody.innerHTML = "";
   if (!data.items.length) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 7;
-    td.className = "text-center text-muted py-4";
-    td.textContent = "Belum ada data RSVP sesuai filter.";
-    tr.appendChild(td);
-    tableBody.appendChild(tr);
+    renderTableNotice("Belum ada data RSVP sesuai filter.");
     return;
   }
 
@@ -251,7 +314,7 @@ async function loadRsvps() {
     const group = document.createElement("div");
     group.className = "btn-group btn-group-sm";
 
-    if (row.attendance === "Hadir") {
+    if (row.attendance === "Hadir" && row.status === "active") {
       const nextCheckin = row.checked_in === 1 ? 0 : 1;
       group.appendChild(
         createActionButton(
@@ -301,6 +364,10 @@ async function loadRsvps() {
 
     group.appendChild(
       createActionButton("Hapus", "btn-outline-danger", async () => {
+        const confirmed = window.confirm(
+          `Hapus permanen data RSVP dari "${row.guest_name}"? Tindakan ini tidak bisa dibatalkan.`,
+        );
+        if (!confirmed) return;
         await fetchJson(`/api/admin/rsvps/${row.id}`, { method: "DELETE" });
         await refreshAll();
       }),
@@ -314,7 +381,7 @@ async function loadRsvps() {
 
 function showScanResult(variant, title, message, meta = "") {
   if (!scanResultCard) return;
-  scanResultCard.className = `alert alert-${variant} mb-0`;
+  scanResultCard.className = `alert alert-${variant} mt-3 mb-0`;
   scanResultTitle.textContent = title;
   scanResultMessage.textContent = message;
   scanResultMeta.textContent = meta;
@@ -362,6 +429,7 @@ async function submitCheckinToken(token) {
 }
 
 async function stopQrScanner() {
+  scanSessionId += 1;
   if (scanRafId) {
     cancelAnimationFrame(scanRafId);
     scanRafId = null;
@@ -387,34 +455,40 @@ async function stopQrScanner() {
   resumeScannerBtn?.classList.add("d-none");
 }
 
-function scheduleScanTick() {
-  if (!mediaStream || !scanVideoEl || !scanCanvasEl) return;
+function scheduleScanTick(sessionId) {
+  if (sessionId !== scanSessionId || !mediaStream || !scanVideoEl || !scanCanvasEl) return;
   scanRafId = requestAnimationFrame(async () => {
-    if (!mediaStream || !scanVideoEl || !scanCanvasEl) return;
+    if (sessionId !== scanSessionId || !mediaStream || !scanVideoEl || !scanCanvasEl) return;
     if (!isScannerPaused && !isProcessingScan && scanVideoEl.readyState >= 2) {
       const w = scanVideoEl.videoWidth;
       const h = scanVideoEl.videoHeight;
       if (w > 0 && h > 0) {
-        if (scanCanvasEl.width !== w) scanCanvasEl.width = w;
-        if (scanCanvasEl.height !== h) scanCanvasEl.height = h;
-        const ctx = scanCanvasEl.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(scanVideoEl, 0, 0, w, h);
-        const imageData = ctx.getImageData(0, 0, w, h);
-        const decoded = jsQR(imageData.data, w, h, { inversionAttempts: "attemptBoth" });
-        if (decoded?.data) {
-          isProcessingScan = true;
-          isScannerPaused = true;
-          try {
-            scanVideoEl.pause();
-          } catch {
-            // Ignore pause error
+        try {
+          if (scanCanvasEl.width !== w) scanCanvasEl.width = w;
+          if (scanCanvasEl.height !== h) scanCanvasEl.height = h;
+          const ctx = scanCanvasEl.getContext("2d", { willReadFrequently: true });
+          if (ctx) {
+            ctx.drawImage(scanVideoEl, 0, 0, w, h);
+            const imageData = ctx.getImageData(0, 0, w, h);
+            const decoded = jsQR(imageData.data, w, h, { inversionAttempts: "attemptBoth" });
+            if (decoded?.data) {
+              isProcessingScan = true;
+              isScannerPaused = true;
+              try {
+                scanVideoEl.pause();
+              } catch {
+                // Ignore pause error
+              }
+              await submitCheckinToken(decoded.data);
+              isProcessingScan = false;
+            }
           }
-          await submitCheckinToken(decoded.data);
+        } catch {
           isProcessingScan = false;
         }
       }
     }
-    scheduleScanTick();
+    scheduleScanTick(sessionId);
   });
 }
 
@@ -425,7 +499,7 @@ async function startQrScanner(explicitDeviceId = null) {
     showScanResult(
       "danger",
       "Kamera Tidak Tersedia",
-      "Akses kamera membutuhkan HTTPS (buka lewat domain .workers.dev atau localhost), atau gunakan input kode manual.",
+      "Akses kamera membutuhkan HTTPS (buka lewat domain .pages.dev atau localhost), atau gunakan input kode manual.",
       "",
     );
     return;
@@ -465,7 +539,8 @@ async function startQrScanner(explicitDeviceId = null) {
 
   startScannerBtn?.classList.add("d-none");
   stopScannerBtn?.classList.remove("d-none");
-  scheduleScanTick();
+  scanSessionId += 1;
+  scheduleScanTick(scanSessionId);
 
   const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
   const cameras = devices.filter((d) => d.kind === "videoinput");
@@ -494,6 +569,8 @@ async function refreshAll() {
   } catch (err) {
     if (err.status === 401) {
       setAuthenticatedUI(false);
+    } else {
+      showScanResult("danger", "Gagal Memuat Data", err.message || "Terjadi kesalahan koneksi ke server.", "");
     }
   }
 }
@@ -511,9 +588,11 @@ async function initDashboard() {
 loginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   loginError.classList.add("d-none");
+  const submitBtn = loginForm.querySelector('button[type="submit"]');
   const username = document.getElementById("loginUsername").value.trim();
   const password = document.getElementById("loginPassword").value;
 
+  if (submitBtn) submitBtn.disabled = true;
   try {
     const res = await fetchJson("/api/admin/login", {
       method: "POST",
@@ -525,12 +604,21 @@ loginForm?.addEventListener("submit", async (e) => {
   } catch (err) {
     loginError.textContent = err.message || "Login gagal.";
     loginError.classList.remove("d-none");
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 });
 
 logoutBtn?.addEventListener("click", async () => {
-  await fetchJson("/api/admin/logout", { method: "POST" });
-  setAuthenticatedUI(false);
+  logoutBtn.disabled = true;
+  try {
+    await fetchJson("/api/admin/logout", { method: "POST" });
+  } catch {
+    // Tetap bersihkan sesi UI lokal jika request logout gagal
+  } finally {
+    logoutBtn.disabled = false;
+    setAuthenticatedUI(false);
+  }
 });
 
 document.getElementById("refreshDashboardBtn")?.addEventListener("click", () => {

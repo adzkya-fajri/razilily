@@ -110,14 +110,16 @@
     const copyAccountBtn = document.getElementById("copyAccountBtn");
     const accountNumberEl = document.getElementById("accountNumber");
     if (copyAccountBtn && accountNumberEl) {
+      const originalText = copyAccountBtn.textContent;
+      let copyResetTimer = null;
       copyAccountBtn.addEventListener("click", async () => {
         const account = accountNumberEl.textContent.trim();
-        const originalText = copyAccountBtn.textContent;
         try {
           await navigator.clipboard.writeText(account.replace(/\s+/g, ""));
           copyAccountBtn.textContent = "Tersalin ✓";
           showToast(`Nomor rekening ${account} berhasil disalin`);
-          setTimeout(() => {
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(() => {
             copyAccountBtn.textContent = originalText;
           }, 2000);
         } catch {
@@ -154,6 +156,7 @@
     }
 
     rsvpAttendance.addEventListener("change", syncAttendanceFields);
+    syncAttendanceFields();
 
     rsvpForm.addEventListener("submit", async (e) => {
       e.preventDefault();

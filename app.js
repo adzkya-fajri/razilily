@@ -380,6 +380,8 @@
       }
     }
 
+    if (!window.ScrollTrigger) return;
+
     revealOnScroll(".date-band", ".date-center", { y: 26, start: "top 90%" });
     revealOnScroll(".date-band", ".dove--left", { x: -32, y: 10, duration: 1.2, start: "top 90%" });
     revealOnScroll(".date-band", ".dove--right", { x: 32, y: 10, duration: 1.2, start: "top 90%" });

@@ -1046,16 +1046,6 @@ button {
   color: var(--text-black);
 }
 
-.form-control--figma {
-  height: 44px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--stroke-dark);
-  background: var(--surface-display);
-  font-family: var(--font-serif);
-  font-size: 18px;
-  color: var(--text-primary);
-}
-
 /* RSVP Form */
 .rsvp-form {
   display: flex;
@@ -1088,6 +1078,16 @@ button {
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--border-input);
   background: var(--surface-white);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.form-control--figma {
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--stroke-dark);
+  background: var(--surface-display);
   font-family: var(--font-serif);
   font-size: 18px;
   color: var(--text-primary);

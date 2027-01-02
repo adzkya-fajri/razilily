@@ -268,6 +268,25 @@ describe("Wedding RSVP API, QR Check-in & Admin Auth", () => {
     }
   });
 
+  it("Critical frontend integrity checks pass for gift.html, rsvp.html, styles.css, and app.js", async () => {
+    const giftHtml = await (await fetch(`${baseUrl}/gift.html`)).text();
+    assert.ok(giftHtml.startsWith("<!DOCTYPE html>"), "gift.html must start with <!DOCTYPE html>");
+
+    const rsvpHtml = await (await fetch(`${baseUrl}/rsvp.html`)).text();
+    const toastMatches = rsvpHtml.match(/id="toast"/g) || [];
+    assert.equal(toastMatches.length, 1, "rsvp.html must contain only one id=toast element");
+
+    const css = await (await fetch(`${baseUrl}/styles.css`)).text();
+    const baseIdx = css.indexOf(".form-control {");
+    const figmaIdx = css.indexOf(".form-control--figma {");
+    assert.ok(baseIdx !== -1 && figmaIdx > baseIdx, ".form-control--figma must come after .form-control");
+
+    const js = await (await fetch(`${baseUrl}/app.js`)).text();
+    const guardIdx = js.indexOf("if (!window.ScrollTrigger) return;");
+    const firstRevealIdx = js.indexOf('revealOnScroll(".date-band"');
+    assert.ok(guardIdx !== -1 && guardIdx < firstRevealIdx, "ScrollTrigger guard must run before scroll reveals");
+  });
+
   it("Cloudflare Pages adapter functions/[[path]].js delegates /api/health and assets", async () => {
     const { onRequest } = await import("../../functions/[[path]].js");
     const apiRes = await onRequest({

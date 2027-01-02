@@ -350,7 +350,9 @@
           setAnimatingClass(tween.targets(), false);
         },
         onRefresh: (self) => {
-          if (self.isActive) {
+          const rect = triggerEl.getBoundingClientRect();
+          const inViewport = rect.top <= window.innerHeight * startRatio && rect.bottom > 0;
+          if (self.isActive || inViewport) {
             playIfPaused();
           }
         },
@@ -416,6 +418,25 @@
           clearProps: "transform,opacity",
         });
       }
+    }
+
+    if (document.querySelector(".subpage-gift-stage")) {
+      gsap.from(".subpage-gift-stage", {
+        opacity: 0,
+        y: 14,
+        duration: 0.7,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      });
+    }
+    if (document.querySelector(".subpage-rsvp-stage")) {
+      gsap.from(".subpage-rsvp-stage", {
+        opacity: 0,
+        y: 14,
+        duration: 0.7,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      });
     }
 
     if (!window.ScrollTrigger) return;
@@ -595,27 +616,8 @@
           paused: true,
         },
       );
-      attachBidirectionalScroll(floral.parentElement || floral, floralTween, "top 92%");
+      attachBidirectionalScroll(floral, floralTween, "top 92%");
     });
-
-    if (document.querySelector(".subpage-gift-stage")) {
-      gsap.from(".subpage-gift-stage", {
-        opacity: 0,
-        y: 14,
-        duration: 0.7,
-        ease: "power2.out",
-        clearProps: "transform,opacity",
-      });
-    }
-    if (document.querySelector(".subpage-rsvp-stage")) {
-      gsap.from(".subpage-rsvp-stage", {
-        opacity: 0,
-        y: 14,
-        duration: 0.7,
-        ease: "power2.out",
-        clearProps: "transform,opacity",
-      });
-    }
   }
 
   initAnimations();

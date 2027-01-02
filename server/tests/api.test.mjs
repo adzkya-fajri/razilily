@@ -284,7 +284,14 @@ describe("Wedding RSVP API, QR Check-in & Admin Auth", () => {
     const js = await (await fetch(`${baseUrl}/app.js`)).text();
     const guardIdx = js.indexOf("if (!window.ScrollTrigger) return;");
     const firstRevealIdx = js.indexOf('revealOnScroll(".date-band"');
+    const giftStageIdx = js.indexOf('".subpage-gift-stage"');
     assert.ok(guardIdx !== -1 && guardIdx < firstRevealIdx, "ScrollTrigger guard must run before scroll reveals");
+    assert.ok(giftStageIdx !== -1 && giftStageIdx < guardIdx, "Subpage entrance animations must run without ScrollTrigger");
+    assert.doesNotMatch(
+      css,
+      /html\s*\{[^}]*scroll-behavior\s*:\s*smooth/s,
+      "html must not set scroll-behavior: smooth (corrupts GSAP ScrollTrigger.refresh coordinates)",
+    );
   });
 
   it("Cloudflare Pages adapter functions/[[path]].js delegates /api/health and assets", async () => {
